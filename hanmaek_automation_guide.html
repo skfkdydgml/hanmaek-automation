@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>한맥중공업 생산관리 통합 툴 - 링컨</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fflate/0.8.2/fflate.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#333;min-height:100vh;padding:20px;text-align:left}
@@ -312,7 +313,7 @@ function buildPage(key){
 
     <div class="btns">
       <button class="btn btn-green" onclick="exportSearch('${key}')">⬇️ 검색 결과 엑셀 다운로드</button>
-      <button class="btn btn-blue" onclick="exportOrder('${key}')">📋 현장요청 소부재 양식 다운로드</button>
+      <button class="btn btn-blue" onclick="exportOrder('${key}')">📋 소부재 발주 양식 다운로드</button>
       <button class="btn btn-gray" onclick="copyMarks('${key}')">📄 부재번호만 복사</button>
       <button class="btn btn-gray" onclick="resetSearch('${key}')">↺ 조건 초기화</button>
     </div>
@@ -596,12 +597,41 @@ function keepNum(v){
   const n=Number(s.replace(/,/g,''));
   return isNaN(n)?s:n;
 }
-function saveAoA(aoa,widths,sheetName,fileName){
-  const ws=XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols']=widths.map(w=>({wch:w}));
+/* 엑셀 저장 엔진
+   - 3행 헤더 고정, 2행 SUBTOTAL 총값, 4행 틀고정, 헤더 자동필터
+   - SheetJS 0.18.5 는 틀고정 쓰기를 지원하지 않아 fflate 로 시트 XML 을 직접 패치한다 */
+function saveBook(opt){
+  const ws=XLSX.utils.aoa_to_sheet(opt.aoa);
+  /* 빈 1~2행 탓에 !ref 가 3행부터 잡히면 2행 수식이 삭제되므로 범위를 강제 지정 */
+  const lastCol=String.fromCharCode(64+opt.lastColIdx);
+  ws['!ref']='A1:'+lastCol+Math.max(4,opt.aoa.length);
+  (opt.formulas||[]).forEach(([cell,f])=>{ws[cell]={t:'n',f:f};});
+  ws['!cols']=opt.widths.map(w=>({wch:w}));
+  ws['!autofilter']={ref:opt.filterRef};
+
   const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,sheetName.slice(0,31));
-  XLSX.writeFile(wb,fileName);
+  XLSX.utils.book_append_sheet(wb,ws,opt.sheet.slice(0,31));
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+
+  let bytes;
+  try{
+    const files=fflate.unzipSync(new Uint8Array(buf));
+    const path=Object.keys(files).find(k=>/xl\/worksheets\/sheet1\.xml$/.test(k));
+    let xml=fflate.strFromU8(files[path]);
+    const pane='<sheetView workbookViewId="0">'
+      +'<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>'
+      +'<selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView>';
+    xml=xml.replace('<sheetView workbookViewId="0"/>',pane);
+    files[path]=fflate.strToU8(xml);
+    bytes=fflate.zipSync(files);
+  }catch(e){
+    console.warn('틀고정 주입 실패 — 틀고정 없이 저장합니다.',e);
+    bytes=new Uint8Array(buf);
+  }
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=opt.file;document.body.appendChild(a);a.click();
+  document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function nz(v){const s=clean(v);return s===''?'':s;}
 
@@ -621,10 +651,17 @@ function exportSearch(key){
   ]);
   const tq=body.reduce((s,r)=>s+(Number(r[8])||0),0);
   const tw=body.reduce((s,r)=>s+(Number(r[9])||0),0);
-  body.push(['','','','','','','','총합계',tq,r1(tw),'','','','']);
-  const aoa=[[],[],head,...body];
-  saveAoA(aoa,[6,12,16,20,26,7,8,9,10,12,9,10,20,18],'검색결과',
-    PROJECTS[key].title.replace(/\s/g,'')+'_검색결과_'+stamp()+'.xlsx');
+  /* 총값은 2행 SUBTOTAL 수식이 담당 — 하단 합계행을 두면 이중 합산되므로 넣지 않음 */
+  saveBook({
+    aoa:[[],[],head,...body],
+    lastColIdx:14,                       /* N열 */
+    formulas:[['I2','SUBTOTAL(9,I3:I1048576)'],['J2','SUBTOTAL(9,J3:J1048576)']],
+    filterRef:'A3:N3',
+    widths:[6,12,16,20,26,7,8,9,10,12,9,10,20,18],
+    sheet:'검색결과',
+    file:PROJECTS[key].title.replace(/\s/g,'')+'_검색결과_'+stamp()+'.xlsx'
+  });
+  console.log('검색결과 총수량',tq,'총중량',r1(tw));
 }
 
 /* 양식 2 : 현장요청 소부재 (첨부 양식 — B열부터, 총합계 포함) */
@@ -643,16 +680,21 @@ function exportOrder(key){
     wgt :num(r['총중량(Kg)']??r[g(C.wgt)])
   });
   const rows=v.rows.map(pick);
-  const tq=rows.reduce((s,r)=>s+r.qty,0);
-  const tw=rows.reduce((s,r)=>s+r.wgt,0);
   const aoa=[
     ['','◈ 현장요청 소부재'],
+    [],
     ['','MARK','THK','WIDE','LENGTH','MATL','수량','중량'],
-    ...rows.map(r=>['',r.mark,r.thk,r.wide,r.len,r.matl,r.qty,r1(r.wgt)]),
-    ['','총합계','','','','',tq,r1(tw)]
+    ...rows.map(r=>['',r.mark,r.thk,r.wide,r.len,r.matl,r.qty,r1(r.wgt)])
   ];
-  saveAoA(aoa,[3,24,8,9,10,10,9,13],'소부재리스트',
-    PROJECTS[key].title.replace(/\s/g,'')+'_현장요청소부재_'+stamp()+'.xlsx');
+  saveBook({
+    aoa:aoa,
+    lastColIdx:8,                        /* H열 */
+    formulas:[['G2','SUBTOTAL(9,G3:G1048576)'],['H2','SUBTOTAL(9,H3:H1048576)']],
+    filterRef:'B3:H3',
+    widths:[3,24,8,9,10,10,9,13],
+    sheet:'소부재리스트',
+    file:PROJECTS[key].title.replace(/\s/g,'')+'_소부재발주_'+stamp()+'.xlsx'
+  });
 }
 
 function copyMarks(key){
