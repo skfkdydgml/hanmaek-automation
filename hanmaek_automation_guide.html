@@ -256,10 +256,22 @@ function filterWorkflows(cat,btn){
   });
 }
 
+/* ================= 공통 유틸 ================= */
+/* BOM의 '*' 는 '해당없음' 표기이므로 화면·엑셀 모두에서 공백 처리 */
+function clean(v){
+  const s=String(v??'').trim();
+  return (s==='*'||s==='-'||s.toLowerCase()==='nan')?'':s;
+}
+function num(v){
+  const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));
+  return isNaN(n)?0:n;
+}
+function r1(n){return Math.round(n*10)/10;}
+
 /* ================= BOM 페이지 생성 ================= */
 const PROJECTS = {
-  p_air:{title:'P5 대기방지 공사',note:'설계 양식: HANMAEK REPORT (Each) · .xlsx',color:'#27ae60'},
-  p_st2:{title:'P5 ST-2 공사',note:'설계 양식: BNS REPORT (Each) + GRID · 탭구분 .xls (CP949)',color:'#e67e22'}
+  p_air:{title:'P5 대기방지 공사',note:'설계 양식: HANMAEK REPORT (Each) · 정상 .xlsx'},
+  p_st2:{title:'P5 ST-2 공사',note:'설계 양식: BNS REPORT (Each) + GRID · 확장자만 .xls 인 탭구분 텍스트(CP949)'}
 };
 
 function buildPage(key){
@@ -267,7 +279,7 @@ function buildPage(key){
   document.getElementById('page-'+key).innerHTML=`
   <div class="panel">
     <h2>📤 ${p.title} — BOM 업로드</h2>
-    <p class="desc">${p.note}<br>파일은 <strong>이 브라우저 안에서만</strong> 처리됩니다. 서버로 전송되지 않습니다.</p>
+    <p class="desc">${p.note}<br>파일은 <strong>이 브라우저 안에서만</strong> 처리되며 서버로 전송되지 않습니다.</p>
     <div class="drop" id="drop-${key}">
       <div class="big">📁 여기로 BOM 파일을 끌어다 놓으세요</div>
       <div class="small">또는 클릭해서 선택 &nbsp;|&nbsp; 지원: .xlsx / .xls / .csv / 탭구분 텍스트</div>
@@ -278,20 +290,29 @@ function buildPage(key){
 
   <div class="panel" id="search-${key}" style="display:none">
     <h2>🔍 부재 검색</h2>
-    <p class="desc">부재번호(MARK)·조립번호(ASSM-MK)·규격 등 아무 값이나 입력하세요. 띄어쓰기로 여러 조건을 동시에 걸 수 있습니다.</p>
+    <p class="desc">아래 칸은 <strong>동시에(AND) 적용</strong>됩니다. 각 칸 안에서 띄어쓰기로 여러 단어를 넣으면 그것도 AND 조건입니다.</p>
+
     <div class="search-row">
-      <input type="text" id="q-${key}" placeholder="예: B1CFB001   /   PL 16   /   L75*75*9   /   N5-K-B001">
+      <input type="text" id="q-${key}" placeholder="🔎 통합검색 — 부재번호·조립번호 등 아무 값 (예: B1CFB001)">
+    </div>
+    <div class="search-row">
+      <input type="text" id="qDesc-${key}" placeholder="📐 규격 DESCRIPTION (예: PL / L75*75*9 / BH800)">
+      <input type="text" id="qThk-${key}" placeholder="📏 THK (예: 16)">
+      <input type="text" id="qRmk-${key}" placeholder="📝 비고 REMARK (예: N.P / 체결볼트)">
+    </div>
+    <div class="search-row">
       <select id="fItem-${key}"><option value="">ITEM 전체</option></select>
       <select id="fKm-${key}"><option value="">KM 전체</option></select>
+      <select id="fMatl-${key}"><option value="">재질 전체</option></select>
       <label class="chk"><input type="checkbox" id="agg-${key}" checked> 부재번호 기준 집계</label>
     </div>
-    <div class="hint">💡 <strong>집계 ON</strong> = 같은 부재번호(MARK)의 수량·중량을 모두 합산 → 소부재 발주용. &nbsp; <strong>집계 OFF</strong> = 원본 행 그대로. &nbsp; 표 머리글을 클릭하면 정렬됩니다.</div>
+    <div class="hint">💡 <strong>THK 칸</strong>은 정확히 일치하는 값만 찾습니다(16 입력 시 160 제외). 나머지 칸은 부분일치입니다. &nbsp;|&nbsp; <strong>집계 ON</strong> = 같은 부재번호 수량·중량 합산(소부재 발주용). &nbsp;|&nbsp; 표 머리글 클릭 시 정렬.</div>
 
     <div class="summary" id="sum-${key}"></div>
 
     <div class="btns">
-      <button class="btn btn-green" onclick="exportXlsx('${key}')">⬇️ 검색 결과 엑셀 다운로드</button>
-      <button class="btn btn-blue" onclick="exportOrder('${key}')">📋 소부재 발주서 양식으로 다운로드</button>
+      <button class="btn btn-green" onclick="exportSearch('${key}')">⬇️ 검색 결과 엑셀 다운로드</button>
+      <button class="btn btn-blue" onclick="exportOrder('${key}')">📋 현장요청 소부재 양식 다운로드</button>
       <button class="btn btn-gray" onclick="copyMarks('${key}')">📄 부재번호만 복사</button>
       <button class="btn btn-gray" onclick="resetSearch('${key}')">↺ 조건 초기화</button>
     </div>
@@ -306,16 +327,33 @@ function buildPage(key){
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])readFile(key,e.dataTransfer.files[0])};
   fi.onchange=e=>{if(e.target.files[0])readFile(key,e.target.files[0])};
 
-  ['q-','fItem-','fKm-','agg-'].forEach(pre=>{
-    const el=document.getElementById(pre+key);
-    el.addEventListener(pre==='agg-'?'change':'input',()=>render(key));
-    if(pre.startsWith('f'))el.addEventListener('change',()=>render(key));
+  ['q-','qDesc-','qThk-','qRmk-'].forEach(pre=>{
+    document.getElementById(pre+key).addEventListener('input',()=>render(key));
+  });
+  ['fItem-','fKm-','fMatl-','agg-'].forEach(pre=>{
+    document.getElementById(pre+key).addEventListener('change',()=>render(key));
   });
 }
 buildPage('p_air');buildPage('p_st2');
 
 /* ================= 파일 파싱 ================= */
 const DATA={}, VIEW={}, SORT={};
+
+const C={
+  no:['NO'], mark:['MARK','부재번호'], assm:['ASSM-MK','ASSMMK','조립번호'], item:['ITEM'],
+  km:['KM'], desc:['DESCRIPTION','규격'], thk:['THK'], wide:['WIDE'], len:['LENGTH'],
+  qty:['TOTALQTY','QTY','수량'], wgt:['WEIGHT(Kg)','WEIGHT','중량'], paint:['PAINT'],
+  matl:['MATL','재질'], rmk:['REMARK','비고'], grid:['GRID'], finish:['FINISH'],
+  rev:['REV. COMMENT','REVCOMMENT','REV DATE','REVDATE']
+};
+function col(key,cands){
+  const cols=DATA[key].cols, norm=s=>String(s).toUpperCase().replace(/[\s_().]/g,'');
+  for(const c of cands){
+    const hit=cols.find(x=>norm(x)===norm(c));
+    if(hit)return hit;
+  }
+  return null;
+}
 
 function readFile(key,file){
   const info=document.getElementById('info-'+key);
@@ -326,7 +364,6 @@ function readFile(key,file){
     try{
       const buf=new Uint8Array(ev.target.result);
       let rows=null, mode='';
-      // 시그니처 판별: PK(zip=xlsx) / D0CF11E0(OLE=진짜 xls)
       const isZip = buf[0]===0x50&&buf[1]===0x4B;
       const isOle = buf[0]===0xD0&&buf[1]===0xCF&&buf[2]===0x11&&buf[3]===0xE0;
       if(isZip||isOle){
@@ -334,25 +371,50 @@ function readFile(key,file){
         rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
         mode = isZip?'정상 Excel(xlsx)':'정상 Excel(xls)';
       }else{
-        // 텍스트 파일(TSV/CSV) — 확장자만 xls인 경우
         let txt;
         try{txt=new TextDecoder('euc-kr',{fatal:false}).decode(buf);}
         catch(e){txt=new TextDecoder('utf-8').decode(buf);}
         if((txt.match(/\uFFFD/g)||[]).length > txt.length*0.02){
           txt=new TextDecoder('utf-8').decode(buf);
         }
-        const sep = (txt.split('\n')[0].split('\t').length > txt.split('\n')[0].split(',').length)?'\t':',';
+        const l0=txt.split('\n')[0];
+        const sep=(l0.split('\t').length>l0.split(',').length)?'\t':',';
         const wb=XLSX.read(txt,{type:'string',FS:sep});
         rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
         mode='텍스트형 파일('+(sep==='\t'?'탭구분':'쉼표구분')+', CP949 자동변환)';
       }
-      // 정리: 헤더/값 공백 제거, 전부 빈 행 제거
-      rows=rows.map(r=>{const o={};for(const k in r){o[String(k).trim()]=String(r[k]??'').trim();}return o;})
-               .filter(r=>Object.values(r).some(v=>v!==''&&v!=='*'));
+      rows=rows.map(r=>{const o={};for(const k in r)o[String(k).trim()]=String(r[k]??'').trim();return o;});
       if(!rows.length)throw new Error('데이터 행을 찾지 못했습니다.');
-      DATA[key]={rows:rows,cols:Object.keys(rows[0]),name:file.name};
+
+      DATA[key]={rows:[],cols:Object.keys(rows[0]),name:file.name};
+      const cItem=col(key,C.item),cAssm=col(key,C.assm),cMark=col(key,C.mark),cWgt=col(key,C.wgt);
+
+      /* 요약(TOTAL) 행 분리 — ITEM·ASSM-MK·MARK 가 모두 비어있는데 중량만 있는 행 */
+      const isSummary=r=>{
+        const keyEmpty=[cItem,cAssm,cMark].every(c=>!c||clean(r[c])==='');
+        const hasWgt=cWgt&&num(r[cWgt])>0;
+        return keyEmpty&&hasWgt;
+      };
+      const isBlank=r=>Object.values(r).every(v=>clean(v)==='');
+
+      const summaries=rows.filter(isSummary);
+      const data=rows.filter(r=>!isSummary(r)&&!isBlank(r));
+      DATA[key].rows=data;
       SORT[key]=null;
-      info.innerHTML='✅ <strong>'+file.name+'</strong><br>형식 판별: '+mode+'<br>읽은 행: <strong>'+rows.length.toLocaleString()+'행</strong> · 열: '+DATA[key].cols.length+'개';
+
+      let realSum=0; data.forEach(r=>realSum+=num(r[cWgt]));
+      let noteTotal='';
+      if(summaries.length){
+        const declared=summaries.reduce((s,r)=>s+num(r[cWgt]),0);
+        const gap=r1(declared-realSum);
+        noteTotal='<br>⚙️ 파일 하단 <strong>TOTAL 요약행 '+summaries.length+'건 자동 제외</strong> (합계 중복 방지)'
+          +'<br>&nbsp;&nbsp;&nbsp;· 파일에 적힌 TOTAL: '+r1(declared).toLocaleString()+' Kg'
+          +'<br>&nbsp;&nbsp;&nbsp;· 실제 행 합계: <strong>'+r1(realSum).toLocaleString()+' Kg</strong>'
+          +(Math.abs(gap)>0.5?'<br>&nbsp;&nbsp;&nbsp;· ⚠️ 원본 파일 자체 오차 '+gap.toLocaleString()+' Kg (설계 반올림 누적)':'');
+      }
+
+      info.innerHTML='✅ <strong>'+file.name+'</strong><br>형식 판별: '+mode
+        +'<br>사용 데이터: <strong>'+data.length.toLocaleString()+'행</strong> · 열 '+DATA[key].cols.length+'개'+noteTotal;
       document.getElementById('search-'+key).style.display='block';
       fillFilters(key);render(key);
     }catch(err){
@@ -363,31 +425,14 @@ function readFile(key,file){
   fr.readAsArrayBuffer(file);
 }
 
-/* 컬럼 이름 유연 매칭 */
-function col(key,cands){
-  const cols=DATA[key].cols;
-  for(const c of cands){
-    const hit=cols.find(x=>x.toUpperCase().replace(/[\s_()]/g,'')===c.toUpperCase().replace(/[\s_()]/g,''));
-    if(hit)return hit;
-  }
-  return null;
-}
-const C={
-  mark:['MARK','부재번호'], assm:['ASSM-MK','ASSMMK','조립번호'], item:['ITEM'],
-  km:['KM'], desc:['DESCRIPTION','규격'], thk:['THK'], wide:['WIDE'], len:['LENGTH'],
-  qty:['TOTALQTY','QTY','수량'], wgt:['WEIGHT(Kg)','WEIGHT','중량'], matl:['MATL','재질'],
-  rmk:['REMARK','비고'], grid:['GRID'], finish:['FINISH']
-};
-function num(v){const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n;}
-
 function fillFilters(key){
   const d=DATA[key];
-  [['fItem-',C.item],['fKm-',C.km]].forEach(([pre,cands])=>{
+  [['fItem-',C.item,'ITEM'],['fKm-',C.km,'KM'],['fMatl-',C.matl,'재질']].forEach(([pre,cands,lbl])=>{
     const c=col(key,cands),sel=document.getElementById(pre+key);
-    sel.innerHTML='<option value="">'+(pre==='fItem-'?'ITEM':'KM')+' 전체</option>';
+    sel.innerHTML='<option value="">'+lbl+' 전체</option>';
     if(!c){sel.disabled=true;return;}
     sel.disabled=false;
-    [...new Set(d.rows.map(r=>r[c]).filter(v=>v&&v!=='*'))].sort()
+    [...new Set(d.rows.map(r=>clean(r[c])).filter(v=>v))].sort()
       .forEach(v=>sel.insertAdjacentHTML('beforeend','<option>'+v+'</option>'));
   });
 }
@@ -395,18 +440,39 @@ function fillFilters(key){
 /* ================= 검색 · 집계 · 렌더 ================= */
 function render(key){
   const d=DATA[key];if(!d)return;
-  const q=document.getElementById('q-'+key).value.trim().toLowerCase();
-  const terms=q?q.split(/\s+/):[];
-  const cItem=col(key,C.item),cKm=col(key,C.km);
+  const gv=id=>document.getElementById(id+'-'+key).value.trim().toLowerCase();
+  const terms=gv('q')?gv('q').split(/\s+/):[];
+  const tDesc=gv('qDesc')?gv('qDesc').split(/\s+/):[];
+  const tThk=gv('qThk');
+  const tRmk=gv('qRmk')?gv('qRmk').split(/\s+/):[];
+
+  const cItem=col(key,C.item),cKm=col(key,C.km),cMatl=col(key,C.matl);
+  const cDesc=col(key,C.desc),cThk=col(key,C.thk),cRmk=col(key,C.rmk);
   const vItem=document.getElementById('fItem-'+key).value;
   const vKm=document.getElementById('fKm-'+key).value;
+  const vMatl=document.getElementById('fMatl-'+key).value;
 
-  let rows=d.rows.filter(r=>{
-    if(vItem&&cItem&&r[cItem]!==vItem)return false;
-    if(vKm&&cKm&&r[cKm]!==vKm)return false;
-    if(!terms.length)return true;
-    const blob=Object.values(r).join(' ').toLowerCase();
-    return terms.every(t=>blob.includes(t));
+  const rows=d.rows.filter(r=>{
+    if(vItem&&cItem&&clean(r[cItem])!==vItem)return false;
+    if(vKm&&cKm&&clean(r[cKm])!==vKm)return false;
+    if(vMatl&&cMatl&&clean(r[cMatl])!==vMatl)return false;
+    if(tDesc.length){
+      const s=clean(r[cDesc]).toLowerCase();
+      if(!tDesc.every(t=>s.includes(t)))return false;
+    }
+    if(tThk){ /* THK 는 완전일치 */
+      if(num(clean(r[cThk]))!==num(tThk))return false;
+      if(clean(r[cThk])==='')return false;
+    }
+    if(tRmk.length){
+      const s=clean(r[cRmk]).toLowerCase();
+      if(!tRmk.every(t=>s.includes(t)))return false;
+    }
+    if(terms.length){
+      const blob=Object.values(r).map(clean).join(' ').toLowerCase();
+      if(!terms.every(t=>blob.includes(t)))return false;
+    }
+    return true;
   });
 
   const agg=document.getElementById('agg-'+key).checked;
@@ -416,24 +482,23 @@ function render(key){
   if(agg&&cMark){
     const m=new Map();
     rows.forEach(r=>{
-      const k=r[cMark]||'(무표기)';
-      if(!m.has(k))m.set(k,{__rows:0,qty:0,wgt:0,src:r});
-      const o=m.get(k);o.__rows++;o.qty+=num(r[cQty]);o.wgt+=num(r[cWgt]);
+      const k=clean(r[cMark])||'(부재번호 없음)';
+      if(!m.has(k))m.set(k,{n:0,qty:0,wgt:0,src:r});
+      const o=m.get(k);o.n++;o.qty+=num(r[cQty]);o.wgt+=num(r[cWgt]);
     });
     out=[...m.entries()].map(([mark,o])=>{
-      const s=o.src,row={};
-      row['부재번호']=mark;
-      if(col(key,C.item))row['ITEM']=s[col(key,C.item)];
-      if(col(key,C.km))row['KM']=s[col(key,C.km)];
-      if(col(key,C.desc))row['규격(DESCRIPTION)']=s[col(key,C.desc)];
-      if(col(key,C.thk))row['THK']=s[col(key,C.thk)];
-      if(col(key,C.wide))row['WIDE']=s[col(key,C.wide)];
-      if(col(key,C.len))row['LENGTH']=s[col(key,C.len)];
+      const s=o.src,row={'부재번호':mark};
+      if(cItem)row['ITEM']=clean(s[cItem]);
+      if(cKm)row['KM']=clean(s[cKm]);
+      if(cDesc)row['규격']=clean(s[cDesc]);
+      if(cThk)row['THK']=clean(s[cThk]);
+      if(col(key,C.wide))row['WIDE']=clean(s[col(key,C.wide)]);
+      if(col(key,C.len))row['LENGTH']=clean(s[col(key,C.len)]);
       row['총수량']=o.qty;
-      row['총중량(Kg)']=Math.round(o.wgt*10)/10;
-      if(col(key,C.matl))row['재질']=s[col(key,C.matl)];
-      row['등장행수']=o.__rows;
-      if(col(key,C.rmk))row['비고']=s[col(key,C.rmk)];
+      row['총중량(Kg)']=r1(o.wgt);
+      if(cMatl)row['재질']=clean(s[cMatl]);
+      row['등장행수']=o.n;
+      if(cRmk)row['비고']=clean(s[cRmk]);
       return row;
     });
     cols=out.length?Object.keys(out[0]):[];
@@ -441,42 +506,39 @@ function render(key){
     const pick=[C.mark,C.assm,C.item,C.km,C.desc,C.thk,C.wide,C.len,C.qty,C.wgt,C.matl,C.grid,C.finish,C.rmk]
       .map(c=>col(key,c)).filter(Boolean);
     cols=pick.length?pick:d.cols;
-    out=rows.map(r=>{const o={};cols.forEach(c=>o[c]=r[c]);return o;});
+    out=rows.map(r=>{const o={};cols.forEach(c=>o[c]=clean(r[c]));return o;});
   }
 
-  // 정렬
   const s=SORT[key];
   if(s&&cols.includes(s.c)){
     out.sort((a,b)=>{
-      const x=a[s.c],y=b[s.c];
-      const nx=parseFloat(x),ny=parseFloat(y);
-      const cmp=(!isNaN(nx)&&!isNaN(ny))?nx-ny:String(x).localeCompare(String(y),'ko');
+      const x=a[s.c],y=b[s.c],nx=parseFloat(x),ny=parseFloat(y);
+      const cmp=(!isNaN(nx)&&!isNaN(ny)&&String(x)!==''&&String(y)!=='')?nx-ny:String(x).localeCompare(String(y),'ko');
       return s.asc?cmp:-cmp;
     });
   }
 
-  VIEW[key]={rows:out,cols:cols,agg:agg};
-  drawSummary(key,rows,out,agg,cQty,cWgt);
-  drawTable(key,terms);
+  VIEW[key]={rows:out,cols:cols,agg:agg,raw:rows};
+  drawSummary(key,rows,out,agg,cQty,cWgt,cMark);
+  drawTable(key,[...terms,...tDesc,...tRmk]);
 }
 
-function drawSummary(key,raw,out,agg,cQty,cWgt){
+function drawSummary(key,raw,out,agg,cQty,cWgt,cMark){
   let qty=0,wgt=0;
   raw.forEach(r=>{qty+=num(r[cQty]);wgt+=num(r[cWgt]);});
-  const marks=agg?out.length:new Set(raw.map(r=>r[col(key,C.mark)])).size;
+  const marks=agg?out.length:new Set(raw.map(r=>clean(r[cMark])).filter(v=>v)).size;
   document.getElementById('sum-'+key).innerHTML=`
     <div class="sum-box"><div class="lbl">검색된 행</div><div class="val">${raw.length.toLocaleString()}<span> 행</span></div></div>
     <div class="sum-box"><div class="lbl">고유 부재번호</div><div class="val">${marks.toLocaleString()}<span> 종</span></div></div>
     <div class="sum-box"><div class="lbl">총 수량</div><div class="val">${qty.toLocaleString()}<span> EA</span></div></div>
-    <div class="sum-box"><div class="lbl">총 중량</div><div class="val">${(Math.round(wgt*10)/10).toLocaleString()}<span> Kg</span></div></div>
+    <div class="sum-box"><div class="lbl">총 중량</div><div class="val">${r1(wgt).toLocaleString()}<span> Kg</span></div></div>
     <div class="sum-box"><div class="lbl">환산 중량</div><div class="val">${(Math.round(wgt/100)/10).toLocaleString()}<span> ton</span></div></div>`;
 }
 
 function hl(v,terms){
   let s=String(v??'');
-  if(!terms.length)return s;
-  terms.forEach(t=>{
-    if(!t)return;
+  if(!s||!terms.length)return s;
+  terms.filter(Boolean).forEach(t=>{
     const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
     s=s.replace(re,'<mark>$1</mark>');
   });
@@ -490,13 +552,13 @@ function drawTable(key,terms){
     thead.innerHTML='';tbody.innerHTML='<tr><td class="empty">조건에 맞는 부재가 없습니다.</td></tr>';return;
   }
   thead.innerHTML='<tr>'+v.cols.map(c=>{
-    const s=SORT[key];const ar=(s&&s.c===c)?(s.asc?' ▲':' ▼'):'';
-    return '<th onclick="doSort(\''+key+'\',\''+c.replace(/'/g,"\\'")+'\')">'+c+ar+'</th>';
+    const s=SORT[key],ar=(s&&s.c===c)?(s.asc?' ▲':' ▼'):'';
+    return '<th onclick="doSort(\''+key+'\',\''+String(c).replace(/'/g,"\\'")+'\')">'+c+ar+'</th>';
   }).join('')+'</tr>';
   const MAX=800;
   tbody.innerHTML=v.rows.slice(0,MAX).map(r=>'<tr>'+v.cols.map(c=>{
     const val=r[c];
-    const isNum=typeof val==='number'||(/^[\d,.\-]+$/.test(String(val))&&String(val)!=='');
+    const isNum=typeof val==='number'||(/^-?[\d,.]+$/.test(String(val))&&String(val)!=='');
     const isMark=/부재번호|MARK/i.test(c);
     return '<td class="'+(isNum?'num ':'')+(isMark?'mark':'')+'">'+hl(val,terms)+'</td>';
   }).join('')+'</tr>').join('')
@@ -509,9 +571,8 @@ function doSort(key,c){
   render(key);
 }
 function resetSearch(key){
-  document.getElementById('q-'+key).value='';
-  document.getElementById('fItem-'+key).value='';
-  document.getElementById('fKm-'+key).value='';
+  ['q','qDesc','qThk','qRmk'].forEach(i=>document.getElementById(i+'-'+key).value='');
+  ['fItem','fKm','fMatl'].forEach(i=>document.getElementById(i+'-'+key).value='');
   SORT[key]=null;render(key);
 }
 
@@ -520,44 +581,86 @@ function stamp(){
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());
 }
-function saveSheet(rows,sheetName,fileName){
-  const ws=XLSX.utils.json_to_sheet(rows);
+/* 규격류(THK/WIDE/LENGTH) — 왕복 변환이 완전히 일치할 때만 숫자로,
+   아니면 원본 문자열 그대로 유지한다. '016','16mm','0.0' 등을 절대 변형하지 않음 */
+function keepExact(v){
+  const s=clean(v);
+  if(s==='')return '';
+  const n=Number(s);
+  return (!isNaN(n)&&String(n)===s)?n:s;
+}
+/* 계산 대상(수량/중량/도장) — 원본이 비어있을 때만 공백, 0은 0으로 보존 */
+function keepNum(v){
+  const s=clean(v);
+  if(s==='')return '';
+  const n=Number(s.replace(/,/g,''));
+  return isNaN(n)?s:n;
+}
+function saveAoA(aoa,widths,sheetName,fileName){
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=widths.map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();
-  const w=Object.keys(rows[0]||{}).map(k=>({wch:Math.min(30,Math.max(10,k.length+4))}));
-  ws['!cols']=w;
   XLSX.utils.book_append_sheet(wb,ws,sheetName.slice(0,31));
   XLSX.writeFile(wb,fileName);
 }
-function exportXlsx(key){
-  const v=VIEW[key];
-  if(!v||!v.rows.length)return alert('다운로드할 검색 결과가 없습니다.');
-  saveSheet(v.rows,'검색결과',PROJECTS[key].title.replace(/\s/g,'')+'_검색결과_'+stamp()+'.xlsx');
+function nz(v){const s=clean(v);return s===''?'':s;}
+
+/* 양식 1 : 검색 결과 (첨부 양식 — 3행부터 헤더) */
+function exportSearch(key){
+  const d=DATA[key],v=VIEW[key];
+  if(!v||!v.raw.length)return alert('다운로드할 검색 결과가 없습니다.');
+  const g=c=>col(key,c);
+  const cRev=g(C.rev);
+  const head=['NO','ITEM','ASSM-MK','MARK','DESCRIPTION','THK','WIDE','LENGTH','TOTALQTY','WEIGHT(Kg)','PAINT','MATL','REMARK', cRev||'REV. COMMENT'];
+  const body=v.raw.map((r,i)=>[
+    i+1,
+    nz(r[g(C.item)]), nz(r[g(C.assm)]), nz(r[g(C.mark)]), nz(r[g(C.desc)]),
+    keepExact(r[g(C.thk)]), keepExact(r[g(C.wide)]), keepExact(r[g(C.len)]),
+    keepNum(r[g(C.qty)]), keepNum(r[g(C.wgt)]), keepNum(r[g(C.paint)]),
+    nz(r[g(C.matl)]), nz(r[g(C.rmk)]), cRev?nz(r[cRev]):''
+  ]);
+  const tq=body.reduce((s,r)=>s+(Number(r[8])||0),0);
+  const tw=body.reduce((s,r)=>s+(Number(r[9])||0),0);
+  body.push(['','','','','','','','총합계',tq,r1(tw),'','','','']);
+  const aoa=[[],[],head,...body];
+  saveAoA(aoa,[6,12,16,20,26,7,8,9,10,12,9,10,20,18],'검색결과',
+    PROJECTS[key].title.replace(/\s/g,'')+'_검색결과_'+stamp()+'.xlsx');
 }
+
+/* 양식 2 : 현장요청 소부재 (첨부 양식 — B열부터, 총합계 포함) */
 function exportOrder(key){
   const v=VIEW[key];
   if(!v||!v.rows.length)return alert('다운로드할 검색 결과가 없습니다.');
   if(!v.agg&&!confirm('현재 집계가 꺼져 있어 원본 행이 그대로 나갑니다.\n소부재 발주서는 보통 집계 ON 상태로 뽑습니다. 계속할까요?'))return;
+  const g=c=>col(key,c);
   const pick=r=>({
-    '부재번호':r['부재번호']??r['MARK']??'',
-    '규격':r['규격(DESCRIPTION)']??r['DESCRIPTION']??'',
-    'THK':r['THK']??'', 'WIDE':r['WIDE']??'', 'LENGTH':r['LENGTH']??'',
-    '재질':r['재질']??r['MATL']??'',
-    '발주수량':r['총수량']??r['TOTALQTY']??'',
-    '중량(Kg)':r['총중량(Kg)']??r['WEIGHT(Kg)']??'',
-    '비고':r['비고']??r['REMARK']??''
+    mark:nz(r['부재번호']??r[g(C.mark)]),
+    thk :keepExact(r['THK']??r[g(C.thk)]),
+    wide:keepExact(r['WIDE']??r[g(C.wide)]),
+    len :keepExact(r['LENGTH']??r[g(C.len)]),
+    matl:nz(r['재질']??r[g(C.matl)]),
+    qty :num(r['총수량']??r[g(C.qty)]),
+    wgt :num(r['총중량(Kg)']??r[g(C.wgt)])
   });
   const rows=v.rows.map(pick);
-  const tq=rows.reduce((s,r)=>s+num(r['발주수량']),0);
-  const tw=rows.reduce((s,r)=>s+num(r['중량(Kg)']),0);
-  rows.push({'부재번호':'','규격':'','THK':'','WIDE':'','LENGTH':'','재질':'합계','발주수량':tq,'중량(Kg)':Math.round(tw*10)/10,'비고':''});
-  saveSheet(rows,'소부재발주',PROJECTS[key].title.replace(/\s/g,'')+'_소부재발주_'+stamp()+'.xlsx');
+  const tq=rows.reduce((s,r)=>s+r.qty,0);
+  const tw=rows.reduce((s,r)=>s+r.wgt,0);
+  const aoa=[
+    ['','◈ 현장요청 소부재'],
+    ['','MARK','THK','WIDE','LENGTH','MATL','수량','중량'],
+    ...rows.map(r=>['',r.mark,r.thk,r.wide,r.len,r.matl,r.qty,r1(r.wgt)]),
+    ['','총합계','','','','',tq,r1(tw)]
+  ];
+  saveAoA(aoa,[3,24,8,9,10,10,9,13],'소부재리스트',
+    PROJECTS[key].title.replace(/\s/g,'')+'_현장요청소부재_'+stamp()+'.xlsx');
 }
+
 function copyMarks(key){
   const v=VIEW[key];
   if(!v||!v.rows.length)return alert('복사할 결과가 없습니다.');
   const c=v.cols.find(x=>/부재번호|MARK/i.test(x));
   if(!c)return alert('부재번호 열을 찾지 못했습니다.');
-  const txt=[...new Set(v.rows.map(r=>r[c]).filter(Boolean))].join('\n');
+  const txt=[...new Set(v.rows.map(r=>clean(r[c])).filter(Boolean))].join('\n');
   navigator.clipboard.writeText(txt)
     .then(()=>alert('부재번호 '+txt.split('\n').length+'건을 복사했습니다.'))
     .catch(()=>alert('복사 실패 — 브라우저 권한을 확인하세요.'));
