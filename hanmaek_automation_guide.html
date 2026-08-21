@@ -1,472 +1,567 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>한맥중공업 생산관리 자동화 가이드 - 링컨</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #333;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        header {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        
-        h1 {
-            color: #667eea;
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
-        
-        .subtitle {
-            color: #666;
-            font-size: 14px;
-            font-weight: 400;
-        }
-        
-        .toggle-buttons {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-        
-        .toggle-btn {
-            padding: 10px 20px;
-            border: 2px solid #ddd;
-            background: white;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            font-size: 13px;
-        }
-        
-        .toggle-btn.active {
-            background: #667eea;
-            color: white;
-            border-color: #667eea;
-        }
-        
-        .toggle-btn:hover {
-            border-color: #667eea;
-        }
-        
-        .workflow-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-        
-        .workflow-card {
-            background: white;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            transition: all 0.3s ease;
-            display: none;
-        }
-        
-        .workflow-card.show {
-            display: block;
-        }
-        
-        .workflow-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-        }
-        
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        
-        .card-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 18px;
-        }
-        
-        .card-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #333;
-        }
-        
-        .card-description {
-            color: #666;
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 16px;
-        }
-        
-        .workflow-step {
-            background: #f8f9fc;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            font-size: 12px;
-            color: #555;
-            line-height: 1.5;
-            border-left: 3px solid #667eea;
-        }
-        
-        .workflow-step strong {
-            color: #333;
-        }
-        
-        .method-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            background: #e0e7ff;
-            color: #667eea;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-        
-        .method-badge.cowork {
-            background: #f0f4ff;
-            color: #5a67d8;
-        }
-        
-        .efficiency {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            color: #27ae60;
-            font-weight: 500;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid #eee;
-        }
-        
-        .efficiency strong {
-            color: #1e8449;
-        }
-        
-        footer {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            text-align: center;
-            color: #999;
-            font-size: 12px;
-            margin-top: 40px;
-        }
-        
-        .highlight {
-            background: #fff3cd;
-            padding: 16px;
-            border-radius: 8px;
-            border-left: 4px solid #ffc107;
-            margin-bottom: 20px;
-        }
-        
-        .highlight-title {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 8px;
-        }
-        
-        .highlight-text {
-            font-size: 13px;
-            color: #555;
-            line-height: 1.6;
-        }
-        
-        @media (max-width: 768px) {
-            .toggle-buttons {
-                flex-direction: column;
-            }
-            
-            .toggle-btn {
-                width: 100%;
-                text-align: center;
-            }
-            
-            h1 {
-                font-size: 22px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한맥중공업 생산관리 통합 툴 - 링컨</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#333;min-height:100vh;padding:20px;text-align:left}
+.container{max-width:1400px;margin:0 auto}
+header{background:#fff;padding:26px 30px;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+h1{color:#667eea;font-size:26px;margin-bottom:8px}
+.subtitle{color:#666;font-size:14px}
+
+/* 상단 대탭 */
+.main-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.main-tab{padding:13px 22px;border:none;background:rgba(255,255,255,.75);border-radius:10px 10px 0 0;cursor:pointer;font-weight:600;font-size:14px;color:#555;transition:.2s}
+.main-tab:hover{background:#fff}
+.main-tab.active{background:#fff;color:#667eea;box-shadow:0 -3px 0 #667eea inset}
+.page{display:none}
+.page.active{display:block}
+
+/* 공통 카드 */
+.panel{background:#fff;border-radius:12px;padding:24px;box-shadow:0 4px 12px rgba(0,0,0,.08);margin-bottom:20px}
+.panel h2{font-size:18px;color:#333;margin-bottom:6px}
+.panel .desc{font-size:13px;color:#777;margin-bottom:16px;line-height:1.6}
+
+/* 업로드 */
+.drop{border:2px dashed #c3cbe8;border-radius:10px;padding:30px 20px;text-align:center;background:#f8f9fc;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:#667eea;background:#eef1ff}
+.drop .big{font-size:15px;font-weight:600;color:#667eea;margin-bottom:6px}
+.drop .small{font-size:12px;color:#888;line-height:1.6}
+.file-info{margin-top:12px;padding:12px;border-radius:8px;background:#eafaf1;border-left:4px solid #27ae60;font-size:13px;color:#1e8449;display:none;line-height:1.7}
+.file-info.err{background:#fdecea;border-left-color:#e74c3c;color:#c0392b}
+
+/* 검색 */
+.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.search-row input[type=text]{flex:1;min-width:240px;padding:12px 14px;border:2px solid #dfe3f0;border-radius:8px;font-size:14px}
+.search-row input[type=text]:focus{outline:none;border-color:#667eea}
+.search-row select{padding:12px 10px;border:2px solid #dfe3f0;border-radius:8px;font-size:13px;background:#fff;min-width:130px}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:#444;background:#f3f5fd;padding:8px 14px;border-radius:8px;cursor:pointer;user-select:none}
+.chk input{width:16px;height:16px;cursor:pointer}
+.hint{font-size:12px;color:#888;margin-bottom:14px;line-height:1.6}
+
+/* 요약 */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.sum-box{background:#f8f9fc;border-left:4px solid #667eea;border-radius:8px;padding:12px 14px}
+.sum-box .lbl{font-size:11px;color:#888;margin-bottom:4px}
+.sum-box .val{font-size:19px;font-weight:700;color:#333}
+.sum-box .val span{font-size:12px;font-weight:500;color:#888}
+
+/* 버튼 */
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.btn{padding:11px 18px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+.btn-green{background:#27ae60;color:#fff}
+.btn-green:hover{background:#1e8449}
+.btn-blue{background:#667eea;color:#fff}
+.btn-blue:hover{background:#5a67d8}
+.btn-gray{background:#eceef5;color:#555}
+.btn-gray:hover{background:#dfe3f0}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* 표 */
+.table-wrap{overflow:auto;max-height:560px;border:1px solid #e8eaf2;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+thead th{position:sticky;top:0;background:#667eea;color:#fff;padding:10px 8px;text-align:left;font-weight:600;font-size:11px;z-index:2;cursor:pointer;user-select:none}
+thead th:hover{background:#5a67d8}
+tbody td{padding:8px;border-bottom:1px solid #f0f1f6;color:#444}
+tbody tr:nth-child(even){background:#fafbff}
+tbody tr:hover{background:#eef1ff}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.mark{font-weight:700;color:#5a67d8}
+mark{background:#ffe98a;padding:1px 2px;border-radius:2px}
+.empty{padding:40px;text-align:center;color:#aaa;font-size:14px}
+
+/* 자동화 가이드(기존) */
+.toggle-buttons{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.toggle-btn{padding:10px 20px;border:2px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;font-weight:500;font-size:13px}
+.toggle-btn.active{background:#667eea;color:#fff;border-color:#667eea}
+.workflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-bottom:20px}
+.workflow-card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 4px 12px rgba(0,0,0,.08);display:none}
+.workflow-card.show{display:block}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.card-icon{width:40px;height:40px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
+.card-title{font-size:16px;font-weight:600}
+.card-description{color:#666;font-size:13px;line-height:1.6;margin-bottom:14px}
+.workflow-step{background:#f8f9fc;padding:12px;border-radius:6px;margin-bottom:9px;font-size:12px;color:#555;line-height:1.5;border-left:3px solid #667eea}
+.method-badge{display:inline-block;padding:4px 10px;background:#e0e7ff;color:#667eea;border-radius:12px;font-size:11px;font-weight:600;margin-bottom:10px}
+.method-badge.cowork{background:#f0f4ff;color:#5a67d8}
+.model-box{padding:10px;border-radius:6px;margin-bottom:12px;font-size:12px;color:#555;line-height:1.8}
+.model-box.s{background:#fff9e6}.model-box.c{background:#e8f5ff}.model-box.w{background:#f0f8ff}.model-box.h{background:#f5f0ff}
+.tagG{background:#d4edda;padding:2px 6px;border-radius:3px;font-weight:600}
+.tagY{background:#fff3cd;padding:2px 6px;border-radius:3px;font-weight:600}
+.tagB{background:#e7f3ff;padding:2px 6px;border-radius:3px;font-weight:600}
+.efficiency{font-size:12px;color:#27ae60;font-weight:500;margin-top:12px;padding-top:12px;border-top:1px solid #eee}
+.highlight{background:#fff3cd;padding:16px;border-radius:8px;border-left:4px solid #ffc107;margin-bottom:20px}
+.highlight-title{font-weight:600;margin-bottom:8px}
+.highlight-text{font-size:13px;color:#555;line-height:1.6}
+.info-box{background:#f0f4ff;padding:16px;border-radius:8px;border-left:4px solid #667eea;margin-bottom:20px;font-size:13px;line-height:1.7;color:#555}
+footer{background:#fff;padding:20px;border-radius:12px;text-align:center;color:#999;font-size:12px;margin-top:30px;line-height:1.8}
+@media(max-width:768px){.search-row input[type=text]{min-width:100%}h1{font-size:20px}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🔧 한맥중공업 생산관리 자동화 가이드</h1>
-            <p class="subtitle">Claude Pro로 업무 강도 낮추기 | 링컨님 전용</p>
-        </header>
-        
-        <div class="highlight">
-            <div class="highlight-title">💡 자동화의 핵심 원칙</div>
-            <div class="highlight-text">
-                <strong>검색용 모델</strong>은 실시간 정보 수집·검증 → <strong>Cowork</strong>는 반복 작업 자동화. 두 기능을 조합하면 기억력에 의존하는 실무 80%를 줄일 수 있습니다.
-            </div>
-        </div>
+<div class="container">
+<header>
+  <h1>🔧 한맥중공업 생산관리 통합 툴</h1>
+  <p class="subtitle">Claude Pro 자동화 가이드 + BOM 부재 검색 | 링컨님 전용</p>
+</header>
 
-        <div style="background: #f0f4ff; padding: 16px; border-radius: 8px; border-left: 4px solid #667eea; margin-bottom: 20px;">
-            <div style="font-weight: 600; color: #333; margin-bottom: 12px;">📋 Claude Pro 모델 정보 & 설정</div>
-            <div style="font-size: 13px; line-height: 1.6; color: #555;">
-                <div style="margin-bottom: 10px;">
-                    <strong>✓ 검색용 모델 (claude.ai)</strong><br/>
-                    기본 모델: <strong>Claude Sonnet 5</strong> (2026년 6월 30일 출시)<br/>
-                    Context: 1M token | Max Output: 128K token<br/>
-                    <em style="color: #666;">→ Web Search toggle: ON 클릭만 하면 실시간 검색 활성화</em>
-                </div>
-                <div style="margin-bottom: 10px;">
-                    <strong>✓ Effort 레벨 설정</strong> (모델명 옆 dropdown)<br/>
-                    Low → Medium → <strong>High(추천)</strong> → Xhigh → Max<br/>
-                    <em style="color: #666;">→ High 기본값으로 협력업체 검색에 충분함</em>
-                </div>
-                <div style="margin-bottom: 10px;">
-                    <strong>✓ Cowork 자동화 모델</strong><br/>
-                    기본: Opus 4.8 | 업그레이드: Opus 5 (July 2026~)<br/>
-                    <em style="color: #666;">→ Pro에 모두 포함됨 (추가 비용 없음)</em>
-                </div>
-                <div>
-                    <strong>✓ Pro 포함 기능</strong><br/>
-                    Web Search · Memory · Adaptive Thinking · Effort Levels · Artifacts · Cowork · Research Mode<br/>
-                    <em style="color: #27ae60; font-weight: 500;">→ 모든 기능이 이미 Pro에 포함되어 있습니다!</em>
-                </div>
-            </div>
-        </div>
-        
-        <div class="toggle-buttons">
-            <button class="toggle-btn active" onclick="filterWorkflows('all')">모두 보기</button>
-            <button class="toggle-btn" onclick="filterWorkflows('search')">🔍 검색 (정보 수집)</button>
-            <button class="toggle-btn" onclick="filterWorkflows('cowork')">⚙️ Cowork (자동화)</button>
-            <button class="toggle-btn" onclick="filterWorkflows('webpage')">🌐 웹페이지</button>
-        </div>
-        
-        <div class="workflow-grid">
-            <!-- 검색용 모델 활용 -->
-            <div class="workflow-card search show">
-                <div class="card-header">
-                    <div class="card-icon">📋</div>
-                    <div class="card-title">1. 협력업체 공급 현황 검증</div>
-                </div>
-                <div class="method-badge">검색 모델 + 웹</div>
-                <div style="background: #fff9e6; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 모델 & 확장 (검색 상황별):</strong><br/>
-                    <span style="display: inline-block; margin-top: 8px;">
-                    • <strong>모델:</strong> Sonnet 5<br/>
-                    • <strong>Web Search:</strong> <span style="background: #d4edda; padding: 2px 6px; border-radius: 3px; font-weight: 600;">ON ⭐필수</span> (실시간 거래처 정보)<br/>
-                    • <strong>Effort 레벨:</strong> <span style="background: #d4edda; padding: 2px 6px; border-radius: 3px; font-weight: 600;">High ⭐권장</span> (정확성 우선)<br/>
-                    • <strong>추가:</strong> 음성 메모 또는 스크린샷 첨부하면 분석 정확도 +50%
-                    </span>
-                </div>
-                <div class="card-description">특정 협력업체의 최신 공급능력, 시간당 처리량, 단가를 실시간으로 검색·검증</div>
-                <div class="workflow-step"><strong>용도:</strong> ERP 입력 전 거래처 신뢰도 체크, 시장 단가 비교</div>
-                <div class="workflow-step"><strong>명령어 예시:</strong> "한맥중공업 협력업체 [회사명] 2026년 최신 처리능력과 납기일 검색"</div>
-                <div class="efficiency">✓ 소요 시간: 3분 → 30초 | 오류율: 50% → 5%</div>
-            </div>
-            
-            <div class="workflow-card search show">
-                <div class="card-header">
-                    <div class="card-icon">📊</div>
-                    <div class="card-title">2. 철골 규격/기술기준 실시간 조회</div>
-                </div>
-                <div class="method-badge">검색 모델</div>
-                <div style="background: #fff9e6; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 모델 & 확장 (검색 상황별):</strong><br/>
-                    <span style="display: inline-block; margin-top: 8px;">
-                    • <strong>모델:</strong> Sonnet 5<br/>
-                    • <strong>Web Search:</strong> <span style="background: #d4edda; padding: 2px 6px; border-radius: 3px; font-weight: 600;">ON 권장</span> (최신 KS 기준 확인)<br/>
-                    • <strong>Effort 레벨:</strong> <span style="background: #fff3cd; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Medium 충분</span> (표준 규격은 변경 빈도 낮음)<br/>
-                    • <strong>웹검색 OFF 대안:</strong> 기존 규격 문서(PDF)를 업로드하면 로컬에서 빠르게 검색 가능
-                    </span>
-                </div>
-                <div class="card-description">KS(한국산업표준), 건축법, 안전기준을 실시간으로 조회하여 CP(제작도) 검토 시 참고</div>
-                <div class="workflow-step"><strong>용도:</strong> CP 검토 시 규격 오류 발견, 협력업체 지도·감시</div>
-                <div class="workflow-step"><strong>명령어 예시:</strong> "KS D0049 구조용 강재 최신 인장강도 기준과 용접부 허용응력 검색"</div>
-                <div class="efficiency">✓ 소요 시간: 10분 → 1분 | 매뉴얼 찾기 불필요</div>
-            </div>
-            
-            <div class="workflow-card search show">
-                <div class="card-header">
-                    <div class="card-icon">🏗️</div>
-                    <div class="card-title">3. 설치현장 최신 소식 모니터링</div>
-                </div>
-                <div class="method-badge">검색 모델</div>
-                <div style="background: #fff9e6; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 모델 & 확장 (검색 상황별):</strong><br/>
-                    <span style="display: inline-block; margin-top: 8px;">
-                    • <strong>모델:</strong> Sonnet 5<br/>
-                    • <strong>Web Search:</strong> <span style="background: #d4edda; padding: 2px 6px; border-radius: 3px; font-weight: 600;">ON 권장</span> (시장 정보 변동성 높음)<br/>
-                    • <strong>Effort 레벨:</strong> <span style="background: #e7f3ff; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Medium 가능</span> (주기적 모니터링용)<br/>
-                    • <strong>최적화 팁:</strong> 원청사 뉴스레터를 텍스트로 붙여 넣으면 Effort: Low로도 충분
-                    </span>
-                </div>
-                <div class="card-description">원청사 공식 공지, 협력업체 이슈, 현장 단가 변동을 주 1회 자동 수집</div>
-                <div class="workflow-step"><strong>용도:</strong> 예상 외 납기 지연 조기 감지, 단가 협상 근거 수집</div>
-                <div class="workflow-step"><strong>명령어 예시:</strong> "2026년 8월 강철 원자재 시세와 철골 가공비 단가 추이 검색"</div>
-                <div class="efficiency">✓ 소요 시간: 주 1시간 → 주 10분 | 자동화 가능</div>
-            </div>
-            
-            <!-- Cowork 활용 -->
-            <div class="workflow-card cowork show">
-                <div class="card-header">
-                    <div class="card-icon">📁</div>
-                    <div class="card-title">4. 납기 현황 Excel 자동 정리</div>
-                </div>
-                <div class="method-badge cowork">Cowork 자동화</div>
-                <div style="background: #e8f5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 | Adaptive Thinking (ON) | 멀티스텝 병렬 처리
-                </div>
-                <div class="card-description">매일 아침 협력업체 연락처 10곳에서 진도율을 수집하여 Master Excel 자동 작성</div>
-                <div class="workflow-step"><strong>Cowork 작업:</strong> (1) 카톡/이메일 링크 수집 → (2) 진도율 파싱 → (3) Excel 통합 및 차트 생성</div>
-                <div class="workflow-step"><strong>스케줄:</strong> 매일 오전 7시 자동 실행 (기기 켜져 있을 필요 없음)</div>
-                <div class="efficiency">✓ 소요 시간: 매일 30분 → 0분 (백그라운드 실행) | 휴먼 에러 제거</div>
-            </div>
-            
-            <div class="workflow-card cowork show">
-                <div class="card-header">
-                    <div class="card-icon">📊</div>
-                    <div class="card-title">5. 월 단위 공정 레포트 자동 생성</div>
-                </div>
-                <div class="method-badge cowork">Cowork 자동화</div>
-                <div style="background: #e8f5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 | Adaptive Thinking (ON) | PowerPoint 자동 생성
-                </div>
-                <div class="card-description">ERP에서 월별 실적 다운로드 → 분석 → PowerPoint 레포트 자동 작성 및 원청에 전송</div>
-                <div class="workflow-step"><strong>Cowork 작업:</strong> (1) ERP 자료 수집 → (2) 생산량/비용/품질 분석 → (3) 슬라이드 자동 작성 → (4) 메일 발송</div>
-                <div class="workflow-step"><strong>스케줄:</strong> 매월 말일 오후 6시 실행</div>
-                <div class="efficiency">✓ 소요 시간: 매월 2시간 → 15분(검토 시간만) | 포맷 표준화 자동</div>
-            </div>
-            
-            <div class="workflow-card cowork show">
-                <div class="card-header">
-                    <div class="card-icon">📮</div>
-                    <div class="card-title">6. 거래처 협의록 자동 작성</div>
-                </div>
-                <div class="method-badge cowork">Cowork 자동화</div>
-                <div style="background: #e8f5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 | Adaptive Thinking (ON) | 음성 처리 + Word 문서 생성
-                </div>
-                <div class="card-description">거래처 미팅 음성 녹음 파일 업로드 → Cowork가 자동으로 협의록 작성 및 Word 저장</div>
-                <div class="workflow-step"><strong>Cowork 작업:</strong> (1) 음성→텍스트 변환 → (2) 주요 결정사항 추출 → (3) 양식에 맞게 정리 → (4) 서명 요청 메일 생성</div>
-                <div class="workflow-step"><strong>트리거:</strong> 미팅 후 MP3 파일을 Cowork에 드래그앤드롭</div>
-                <div class="efficiency">✓ 소요 시간: 미팅당 20분 → 3분 | 누락 방지, 법적 증거 확보</div>
-            </div>
-            
-            <div class="workflow-card cowork show">
-                <div class="card-header">
-                    <div class="card-icon">🔄</div>
-                    <div class="card-title">7. 가공 공정 일정표 자동 업데이트</div>
-                </div>
-                <div class="method-badge cowork">Cowork 자동화</div>
-                <div style="background: #e8f5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 | Adaptive Thinking (ON) | Google Calendar 동기화 + 데이터 검증
-                </div>
-                <div class="card-description">협력업체로부터 주 1회 공정 진도 리포트를 받아 → Master 스케줄 자동 갱신 → 원청에 자동 알림</div>
-                <div class="workflow-step"><strong>Cowork 작업:</strong> (1) 이메일 첨부 엑셀 수집 → (2) 데이터 검증 → (3) Google Calendar/Excel 동기화 → (4) Slack 알림</div>
-                <div class="workflow-step"><strong>조건:</strong> 공정 지연 감지 시 자동 경고</div>
-                <div class="efficiency">✓ 소요 시간: 주 30분 → 주 2분 | 지연 조기 탐지</div>
-            </div>
-            
-            <!-- 웹페이지 기반 업무 -->
-            <div class="workflow-card webpage show">
-                <div class="card-header">
-                    <div class="card-icon">🌐</div>
-                    <div class="card-title">8. 개인 업무 대시보드</div>
-                </div>
-                <div class="method-badge">웹페이지 (본 페이지)</div>
-                <div style="background: #f0f8ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 확장:</strong> 클라이언트 사이드 (HTML/JavaScript) | 서버 없음 | 로컬 스토리지 활용 가능
-                </div>
-                <div class="card-description">당일 협력업체 연락 현황, 예정된 미팅, 처리대기 문서를 한눈에 보는 대시보드</div>
-                <div class="workflow-step"><strong>포함 항목:</strong> Today's Tasks, 납기별 협력업체 상태, ERP 결재 대기 건수</div>
-                <div class="workflow-step"><strong>업데이트:</strong> 매 시간 자동 갱신 (또는 F5 새로고침)</div>
-                <div class="efficiency">✓ 소요 시간: 아침마다 상황 파악 10분 → 2분</div>
-            </div>
-            
-            <div class="workflow-card webpage show">
-                <div class="card-header">
-                    <div class="card-icon">📋</div>
-                    <div class="card-title">9. 협력업체 Contact 관리 시스템</div>
-                </div>
-                <div class="method-badge">웹페이지 (내부 전용)</div>
-                <div style="background: #f0f8ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 확장:</strong> 클라이언트 사이드 (HTML/JavaScript) | 로컬 검색 기능 | localStorage 활용
-                </div>
-                <div class="card-description">협력업체 연락처, 담당자, 공정 담당 범위, 최근 단가를 한 페이지에서 검색 가능</div>
-                <div class="workflow-step"><strong>기능:</strong> 검색, 필터링(지역/공정별), 마지막 연락일 기록, 납기율 Ranking</div>
-                <div class="workflow-step"><strong>데이터 소스:</strong> ERP + 내 메모 (로컬 파일로 관리)</div>
-                <div class="efficiency">✓ 소요 시간: 연락처 찾기 5분 → 20초 | 협력업체 비교 자동</div>
-            </div>
-            
-            <div class="workflow-card webpage show">
-                <div class="card-header">
-                    <div class="card-icon">⚠️</div>
-                    <div class="card-title">10. 위험 신호 조기 경보 시스템</div>
-                </div>
-                <div class="method-badge">웹페이지 + Cowork 연동</div>
-                <div style="background: #f5f0ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
-                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 (Cowork) + HTML/JavaScript (웹페이지) | Adaptive Thinking (ON) | 데이터 수집 + 클라이언트 분석
-                </div>
-                <div class="card-description">납기 지연 가능성, 단가 급등, 협력업체 휴업 소식을 빨간색 플래그로 표시</div>
-                <div class="workflow-step"><strong>데이터:</strong> (1) Cowork가 수집한 진도율 데이터 → (2) 웹페이지에서 자동 분석 → (3) 위험도 점수화</div>
-                <div class="workflow-step"><strong>알림:</strong> 위험도 > 70점이면 카톡 자동 발송</div>
-                <div class="efficiency">✓ 소요 시간: 매일 체감 불안감 10분 → 자동 모니터링 0분</div>
-            </div>
-        </div>
-        
-        <footer>
-            <p>• 마지막 업데이트: 2026년 8월 21일</p>
-            <p>• 각 항목별 명령어 예시와 Cowork 작업 설정은 Claude와의 별도 대화에서 구체화</p>
-            <p>• 🔐 이 페이지는 링컨님만 접속 가능하도록 설계되었습니다.</p>
-        </footer>
+<div class="main-tabs">
+  <button class="main-tab active" onclick="showPage('guide',this)">📘 자동화 가이드</button>
+  <button class="main-tab" onclick="showPage('p_air',this)">🏭 P5 대기방지 · BOM</button>
+  <button class="main-tab" onclick="showPage('p_st2',this)">🏗️ P5 ST-2 · BOM</button>
+</div>
+
+<!-- ============ BOM 페이지 템플릿 (JS로 채움) ============ -->
+<div class="page" id="page-p_air"></div>
+<div class="page" id="page-p_st2"></div>
+
+<!-- ============ 기존 자동화 가이드 ============ -->
+<div class="page active" id="page-guide">
+  <div class="highlight">
+    <div class="highlight-title">💡 자동화의 핵심 원칙</div>
+    <div class="highlight-text"><strong>검색용 모델</strong>은 실시간 정보 수집·검증 → <strong>Cowork</strong>는 반복 작업 자동화. 두 기능을 조합하면 기억력에 의존하는 실무 80%를 줄일 수 있습니다.</div>
+  </div>
+  <div class="info-box">
+    <div style="font-weight:600;color:#333;margin-bottom:10px">📋 Claude Pro 모델 정보 &amp; 설정</div>
+    <strong>✓ 검색용 모델</strong> — Claude Sonnet 5 / Context 1M · Output 128K / Web Search toggle ON<br>
+    <strong>✓ Effort 레벨</strong> — Low → Medium → <strong>High(추천)</strong> → Xhigh → Max<br>
+    <strong>✓ Cowork 모델</strong> — Opus 4.8 기본, Opus 5 업그레이드 가능<br>
+    <strong>✓ Pro 포함</strong> — Web Search · Memory · Adaptive Thinking · Effort · Artifacts · Cowork · Research<br>
+    <em style="color:#27ae60;font-weight:500">→ 모든 기능이 이미 Pro에 포함되어 있습니다.</em>
+  </div>
+  <div class="toggle-buttons">
+    <button class="toggle-btn active" onclick="filterWorkflows('all',this)">모두 보기</button>
+    <button class="toggle-btn" onclick="filterWorkflows('search',this)">🔍 검색</button>
+    <button class="toggle-btn" onclick="filterWorkflows('cowork',this)">⚙️ Cowork</button>
+    <button class="toggle-btn" onclick="filterWorkflows('webpage',this)">🌐 웹페이지</button>
+  </div>
+  <div class="workflow-grid">
+
+    <div class="workflow-card search show">
+      <div class="card-header"><div class="card-icon">📋</div><div class="card-title">1. 협력업체 공급 현황 검증</div></div>
+      <div class="method-badge">검색 모델 + 웹</div>
+      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 필수</span> (실시간 거래처 정보)<br>• Effort: <span class="tagG">High 권장</span> (정확성 우선)</div>
+      <div class="card-description">협력업체의 최신 공급능력·처리량·단가를 실시간으로 검색·검증</div>
+      <div class="workflow-step"><strong>용도:</strong> ERP 입력 전 거래처 신뢰도 체크, 시장 단가 비교</div>
+      <div class="workflow-step"><strong>명령어 예시:</strong> "협력업체 [회사명] 2026년 최신 처리능력과 납기일 검색"</div>
+      <div class="efficiency">✓ 3분 → 30초</div>
     </div>
-    
-    <script>
-        function filterWorkflows(category) {
-            const cards = document.querySelectorAll('.workflow-card');
-            const buttons = document.querySelectorAll('.toggle-btn');
-            
-            buttons.forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-            
-            cards.forEach(card => {
-                card.classList.remove('show');
-                if (category === 'all') {
-                    card.classList.add('show');
-                } else if (card.classList.contains(category)) {
-                    card.classList.add('show');
-                }
-            });
+
+    <div class="workflow-card search show">
+      <div class="card-header"><div class="card-icon">📊</div><div class="card-title">2. 철골 규격/기술기준 조회</div></div>
+      <div class="method-badge">검색 모델</div>
+      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 권장</span> (최신 KS 기준)<br>• Effort: <span class="tagY">Medium 충분</span> (규격 변경 빈도 낮음)<br>• 대안: 규격 PDF 업로드 시 웹검색 불필요</div>
+      <div class="card-description">KS·건축법·안전기준을 조회하여 CP(제작도) 검토 시 참고</div>
+      <div class="workflow-step"><strong>명령어 예시:</strong> "KS D 3503 SS275 인장강도 기준 검색"</div>
+      <div class="efficiency">✓ 10분 → 1분</div>
+    </div>
+
+    <div class="workflow-card search show">
+      <div class="card-header"><div class="card-icon">🏗️</div><div class="card-title">3. 자재 시세·현장 소식 모니터링</div></div>
+      <div class="method-badge">검색 모델</div>
+      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 권장</span> (변동성 높음)<br>• Effort: <span class="tagB">Medium 가능</span> (주기 모니터링)</div>
+      <div class="card-description">원청 공지, 협력업체 이슈, 강재 단가 변동을 주 1회 수집</div>
+      <div class="workflow-step"><strong>명령어 예시:</strong> "2026년 8월 국내 형강 시세와 철골 가공비 단가 추이 검색"</div>
+      <div class="efficiency">✓ 주 1시간 → 주 10분</div>
+    </div>
+
+    <div class="workflow-card cowork show">
+      <div class="card-header"><div class="card-icon">📁</div><div class="card-title">4. 납기 현황 Excel 자동 정리</div></div>
+      <div class="method-badge cowork">Cowork 자동화</div>
+      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Opus 4.8 / Opus 5<br>• Adaptive Thinking ON · 멀티스텝 병렬 처리</div>
+      <div class="card-description">협력업체 진도율을 수집하여 Master Excel 자동 작성</div>
+      <div class="workflow-step"><strong>스케줄:</strong> 매일 오전 7시 (기기 꺼져 있어도 실행)</div>
+      <div class="efficiency">✓ 매일 30분 → 0분</div>
+    </div>
+
+    <div class="workflow-card cowork show">
+      <div class="card-header"><div class="card-icon">📊</div><div class="card-title">5. 월 공정 레포트 자동 생성</div></div>
+      <div class="method-badge cowork">Cowork 자동화</div>
+      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Opus 4.8 / Opus 5<br>• PowerPoint 자동 생성</div>
+      <div class="card-description">ERP 월별 실적 → 분석 → 레포트 자동 작성</div>
+      <div class="workflow-step"><strong>스케줄:</strong> 매월 말일 오후 6시</div>
+      <div class="efficiency">✓ 매월 2시간 → 15분(검토만)</div>
+    </div>
+
+    <div class="workflow-card cowork show">
+      <div class="card-header"><div class="card-icon">📮</div><div class="card-title">6. 거래처 협의록 자동 작성</div></div>
+      <div class="method-badge cowork">Cowork 자동화</div>
+      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Opus 4.8 / Opus 5<br>• 음성 처리 + Word 문서 생성</div>
+      <div class="card-description">미팅 녹음 파일 업로드 → 협의록 자동 작성</div>
+      <div class="workflow-step"><strong>트리거:</strong> 미팅 후 음성 파일 드래그앤드롭</div>
+      <div class="efficiency">✓ 미팅당 20분 → 3분</div>
+    </div>
+
+    <div class="workflow-card cowork show">
+      <div class="card-header"><div class="card-icon">🔄</div><div class="card-title">7. 공정 일정표 자동 업데이트</div></div>
+      <div class="method-badge cowork">Cowork 자동화</div>
+      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Opus 4.8 / Opus 5<br>• 캘린더 동기화 + 데이터 검증</div>
+      <div class="card-description">협력업체 주간 진도 리포트 → Master 스케줄 자동 갱신</div>
+      <div class="workflow-step"><strong>조건:</strong> 공정 지연 감지 시 자동 경고</div>
+      <div class="efficiency">✓ 주 30분 → 주 2분</div>
+    </div>
+
+    <div class="workflow-card webpage show">
+      <div class="card-header"><div class="card-icon">🔍</div><div class="card-title">8. BOM 부재 검색 <span style="font-size:11px;color:#27ae60">NEW</span></div></div>
+      <div class="method-badge">웹페이지 (본 페이지)</div>
+      <div class="model-box w"><strong>📌 확장</strong><br>• 클라이언트 사이드 (SheetJS) · 서버 전송 없음<br>• .xlsx / 탭구분 .xls 자동 판별 파서</div>
+      <div class="card-description">BOM 파일을 올려 부재번호·수량·중량을 즉시 검색하고 엑셀로 재출력</div>
+      <div class="workflow-step"><strong>사용:</strong> 상단 탭에서 공사 선택 → 파일 업로드 → 검색</div>
+      <div class="efficiency">✓ 소부재 발주 집계 20분 → 1분</div>
+    </div>
+
+    <div class="workflow-card webpage show">
+      <div class="card-header"><div class="card-icon">📋</div><div class="card-title">9. 협력업체 Contact 관리</div></div>
+      <div class="method-badge">웹페이지 (예정)</div>
+      <div class="model-box w"><strong>📌 확장</strong><br>• 클라이언트 사이드 · 로컬 검색</div>
+      <div class="card-description">연락처·담당자·공정 범위·최근 단가를 한 페이지에서 검색</div>
+      <div class="efficiency">✓ 연락처 찾기 5분 → 20초</div>
+    </div>
+
+    <div class="workflow-card webpage show">
+      <div class="card-header"><div class="card-icon">⚠️</div><div class="card-title">10. 위험 신호 조기 경보</div></div>
+      <div class="method-badge">웹페이지 + Cowork</div>
+      <div class="model-box h"><strong>📌 모델 &amp; 확장</strong><br>• Opus 4.8 (수집) + 웹페이지 (분석)</div>
+      <div class="card-description">납기 지연·단가 급등·협력업체 이슈를 플래그로 표시</div>
+      <div class="efficiency">✓ 모니터링 자동화</div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p>마지막 업데이트: 2026년 8월 21일 — BOM 검색 기능 추가</p>
+  <p>업로드한 BOM 파일은 브라우저 안에서만 처리되며 외부로 전송되지 않습니다.</p>
+</footer>
+</div>
+
+<script>
+/* ================= 페이지 전환 ================= */
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function filterWorkflows(cat,btn){
+  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.workflow-card').forEach(c=>{
+    c.classList.remove('show');
+    if(cat==='all'||c.classList.contains(cat))c.classList.add('show');
+  });
+}
+
+/* ================= BOM 페이지 생성 ================= */
+const PROJECTS = {
+  p_air:{title:'P5 대기방지 공사',note:'설계 양식: HANMAEK REPORT (Each) · .xlsx',color:'#27ae60'},
+  p_st2:{title:'P5 ST-2 공사',note:'설계 양식: BNS REPORT (Each) + GRID · 탭구분 .xls (CP949)',color:'#e67e22'}
+};
+
+function buildPage(key){
+  const p=PROJECTS[key];
+  document.getElementById('page-'+key).innerHTML=`
+  <div class="panel">
+    <h2>📤 ${p.title} — BOM 업로드</h2>
+    <p class="desc">${p.note}<br>파일은 <strong>이 브라우저 안에서만</strong> 처리됩니다. 서버로 전송되지 않습니다.</p>
+    <div class="drop" id="drop-${key}">
+      <div class="big">📁 여기로 BOM 파일을 끌어다 놓으세요</div>
+      <div class="small">또는 클릭해서 선택 &nbsp;|&nbsp; 지원: .xlsx / .xls / .csv / 탭구분 텍스트</div>
+      <input type="file" id="file-${key}" accept=".xlsx,.xls,.csv,.txt" style="display:none">
+    </div>
+    <div class="file-info" id="info-${key}"></div>
+  </div>
+
+  <div class="panel" id="search-${key}" style="display:none">
+    <h2>🔍 부재 검색</h2>
+    <p class="desc">부재번호(MARK)·조립번호(ASSM-MK)·규격 등 아무 값이나 입력하세요. 띄어쓰기로 여러 조건을 동시에 걸 수 있습니다.</p>
+    <div class="search-row">
+      <input type="text" id="q-${key}" placeholder="예: B1CFB001   /   PL 16   /   L75*75*9   /   N5-K-B001">
+      <select id="fItem-${key}"><option value="">ITEM 전체</option></select>
+      <select id="fKm-${key}"><option value="">KM 전체</option></select>
+      <label class="chk"><input type="checkbox" id="agg-${key}" checked> 부재번호 기준 집계</label>
+    </div>
+    <div class="hint">💡 <strong>집계 ON</strong> = 같은 부재번호(MARK)의 수량·중량을 모두 합산 → 소부재 발주용. &nbsp; <strong>집계 OFF</strong> = 원본 행 그대로. &nbsp; 표 머리글을 클릭하면 정렬됩니다.</div>
+
+    <div class="summary" id="sum-${key}"></div>
+
+    <div class="btns">
+      <button class="btn btn-green" onclick="exportXlsx('${key}')">⬇️ 검색 결과 엑셀 다운로드</button>
+      <button class="btn btn-blue" onclick="exportOrder('${key}')">📋 소부재 발주서 양식으로 다운로드</button>
+      <button class="btn btn-gray" onclick="copyMarks('${key}')">📄 부재번호만 복사</button>
+      <button class="btn btn-gray" onclick="resetSearch('${key}')">↺ 조건 초기화</button>
+    </div>
+
+    <div class="table-wrap"><table id="tbl-${key}"><thead></thead><tbody></tbody></table></div>
+  </div>`;
+
+  const drop=document.getElementById('drop-'+key), fi=document.getElementById('file-'+key);
+  drop.onclick=()=>fi.click();
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])readFile(key,e.dataTransfer.files[0])};
+  fi.onchange=e=>{if(e.target.files[0])readFile(key,e.target.files[0])};
+
+  ['q-','fItem-','fKm-','agg-'].forEach(pre=>{
+    const el=document.getElementById(pre+key);
+    el.addEventListener(pre==='agg-'?'change':'input',()=>render(key));
+    if(pre.startsWith('f'))el.addEventListener('change',()=>render(key));
+  });
+}
+buildPage('p_air');buildPage('p_st2');
+
+/* ================= 파일 파싱 ================= */
+const DATA={}, VIEW={}, SORT={};
+
+function readFile(key,file){
+  const info=document.getElementById('info-'+key);
+  info.style.display='block';info.className='file-info';
+  info.innerHTML='⏳ 읽는 중... ('+file.name+')';
+  const fr=new FileReader();
+  fr.onload=ev=>{
+    try{
+      const buf=new Uint8Array(ev.target.result);
+      let rows=null, mode='';
+      // 시그니처 판별: PK(zip=xlsx) / D0CF11E0(OLE=진짜 xls)
+      const isZip = buf[0]===0x50&&buf[1]===0x4B;
+      const isOle = buf[0]===0xD0&&buf[1]===0xCF&&buf[2]===0x11&&buf[3]===0xE0;
+      if(isZip||isOle){
+        const wb=XLSX.read(buf,{type:'array'});
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
+        mode = isZip?'정상 Excel(xlsx)':'정상 Excel(xls)';
+      }else{
+        // 텍스트 파일(TSV/CSV) — 확장자만 xls인 경우
+        let txt;
+        try{txt=new TextDecoder('euc-kr',{fatal:false}).decode(buf);}
+        catch(e){txt=new TextDecoder('utf-8').decode(buf);}
+        if((txt.match(/\uFFFD/g)||[]).length > txt.length*0.02){
+          txt=new TextDecoder('utf-8').decode(buf);
         }
-    </script>
+        const sep = (txt.split('\n')[0].split('\t').length > txt.split('\n')[0].split(',').length)?'\t':',';
+        const wb=XLSX.read(txt,{type:'string',FS:sep});
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
+        mode='텍스트형 파일('+(sep==='\t'?'탭구분':'쉼표구분')+', CP949 자동변환)';
+      }
+      // 정리: 헤더/값 공백 제거, 전부 빈 행 제거
+      rows=rows.map(r=>{const o={};for(const k in r){o[String(k).trim()]=String(r[k]??'').trim();}return o;})
+               .filter(r=>Object.values(r).some(v=>v!==''&&v!=='*'));
+      if(!rows.length)throw new Error('데이터 행을 찾지 못했습니다.');
+      DATA[key]={rows:rows,cols:Object.keys(rows[0]),name:file.name};
+      SORT[key]=null;
+      info.innerHTML='✅ <strong>'+file.name+'</strong><br>형식 판별: '+mode+'<br>읽은 행: <strong>'+rows.length.toLocaleString()+'행</strong> · 열: '+DATA[key].cols.length+'개';
+      document.getElementById('search-'+key).style.display='block';
+      fillFilters(key);render(key);
+    }catch(err){
+      info.className='file-info err';
+      info.innerHTML='❌ 읽기 실패: '+err.message+'<br>엑셀에서 다시 저장(.xlsx)한 뒤 시도해 보세요.';
+    }
+  };
+  fr.readAsArrayBuffer(file);
+}
+
+/* 컬럼 이름 유연 매칭 */
+function col(key,cands){
+  const cols=DATA[key].cols;
+  for(const c of cands){
+    const hit=cols.find(x=>x.toUpperCase().replace(/[\s_()]/g,'')===c.toUpperCase().replace(/[\s_()]/g,''));
+    if(hit)return hit;
+  }
+  return null;
+}
+const C={
+  mark:['MARK','부재번호'], assm:['ASSM-MK','ASSMMK','조립번호'], item:['ITEM'],
+  km:['KM'], desc:['DESCRIPTION','규격'], thk:['THK'], wide:['WIDE'], len:['LENGTH'],
+  qty:['TOTALQTY','QTY','수량'], wgt:['WEIGHT(Kg)','WEIGHT','중량'], matl:['MATL','재질'],
+  rmk:['REMARK','비고'], grid:['GRID'], finish:['FINISH']
+};
+function num(v){const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n;}
+
+function fillFilters(key){
+  const d=DATA[key];
+  [['fItem-',C.item],['fKm-',C.km]].forEach(([pre,cands])=>{
+    const c=col(key,cands),sel=document.getElementById(pre+key);
+    sel.innerHTML='<option value="">'+(pre==='fItem-'?'ITEM':'KM')+' 전체</option>';
+    if(!c){sel.disabled=true;return;}
+    sel.disabled=false;
+    [...new Set(d.rows.map(r=>r[c]).filter(v=>v&&v!=='*'))].sort()
+      .forEach(v=>sel.insertAdjacentHTML('beforeend','<option>'+v+'</option>'));
+  });
+}
+
+/* ================= 검색 · 집계 · 렌더 ================= */
+function render(key){
+  const d=DATA[key];if(!d)return;
+  const q=document.getElementById('q-'+key).value.trim().toLowerCase();
+  const terms=q?q.split(/\s+/):[];
+  const cItem=col(key,C.item),cKm=col(key,C.km);
+  const vItem=document.getElementById('fItem-'+key).value;
+  const vKm=document.getElementById('fKm-'+key).value;
+
+  let rows=d.rows.filter(r=>{
+    if(vItem&&cItem&&r[cItem]!==vItem)return false;
+    if(vKm&&cKm&&r[cKm]!==vKm)return false;
+    if(!terms.length)return true;
+    const blob=Object.values(r).join(' ').toLowerCase();
+    return terms.every(t=>blob.includes(t));
+  });
+
+  const agg=document.getElementById('agg-'+key).checked;
+  const cMark=col(key,C.mark),cQty=col(key,C.qty),cWgt=col(key,C.wgt);
+  let out,cols;
+
+  if(agg&&cMark){
+    const m=new Map();
+    rows.forEach(r=>{
+      const k=r[cMark]||'(무표기)';
+      if(!m.has(k))m.set(k,{__rows:0,qty:0,wgt:0,src:r});
+      const o=m.get(k);o.__rows++;o.qty+=num(r[cQty]);o.wgt+=num(r[cWgt]);
+    });
+    out=[...m.entries()].map(([mark,o])=>{
+      const s=o.src,row={};
+      row['부재번호']=mark;
+      if(col(key,C.item))row['ITEM']=s[col(key,C.item)];
+      if(col(key,C.km))row['KM']=s[col(key,C.km)];
+      if(col(key,C.desc))row['규격(DESCRIPTION)']=s[col(key,C.desc)];
+      if(col(key,C.thk))row['THK']=s[col(key,C.thk)];
+      if(col(key,C.wide))row['WIDE']=s[col(key,C.wide)];
+      if(col(key,C.len))row['LENGTH']=s[col(key,C.len)];
+      row['총수량']=o.qty;
+      row['총중량(Kg)']=Math.round(o.wgt*10)/10;
+      if(col(key,C.matl))row['재질']=s[col(key,C.matl)];
+      row['등장행수']=o.__rows;
+      if(col(key,C.rmk))row['비고']=s[col(key,C.rmk)];
+      return row;
+    });
+    cols=out.length?Object.keys(out[0]):[];
+  }else{
+    const pick=[C.mark,C.assm,C.item,C.km,C.desc,C.thk,C.wide,C.len,C.qty,C.wgt,C.matl,C.grid,C.finish,C.rmk]
+      .map(c=>col(key,c)).filter(Boolean);
+    cols=pick.length?pick:d.cols;
+    out=rows.map(r=>{const o={};cols.forEach(c=>o[c]=r[c]);return o;});
+  }
+
+  // 정렬
+  const s=SORT[key];
+  if(s&&cols.includes(s.c)){
+    out.sort((a,b)=>{
+      const x=a[s.c],y=b[s.c];
+      const nx=parseFloat(x),ny=parseFloat(y);
+      const cmp=(!isNaN(nx)&&!isNaN(ny))?nx-ny:String(x).localeCompare(String(y),'ko');
+      return s.asc?cmp:-cmp;
+    });
+  }
+
+  VIEW[key]={rows:out,cols:cols,agg:agg};
+  drawSummary(key,rows,out,agg,cQty,cWgt);
+  drawTable(key,terms);
+}
+
+function drawSummary(key,raw,out,agg,cQty,cWgt){
+  let qty=0,wgt=0;
+  raw.forEach(r=>{qty+=num(r[cQty]);wgt+=num(r[cWgt]);});
+  const marks=agg?out.length:new Set(raw.map(r=>r[col(key,C.mark)])).size;
+  document.getElementById('sum-'+key).innerHTML=`
+    <div class="sum-box"><div class="lbl">검색된 행</div><div class="val">${raw.length.toLocaleString()}<span> 행</span></div></div>
+    <div class="sum-box"><div class="lbl">고유 부재번호</div><div class="val">${marks.toLocaleString()}<span> 종</span></div></div>
+    <div class="sum-box"><div class="lbl">총 수량</div><div class="val">${qty.toLocaleString()}<span> EA</span></div></div>
+    <div class="sum-box"><div class="lbl">총 중량</div><div class="val">${(Math.round(wgt*10)/10).toLocaleString()}<span> Kg</span></div></div>
+    <div class="sum-box"><div class="lbl">환산 중량</div><div class="val">${(Math.round(wgt/100)/10).toLocaleString()}<span> ton</span></div></div>`;
+}
+
+function hl(v,terms){
+  let s=String(v??'');
+  if(!terms.length)return s;
+  terms.forEach(t=>{
+    if(!t)return;
+    const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+    s=s.replace(re,'<mark>$1</mark>');
+  });
+  return s;
+}
+
+function drawTable(key,terms){
+  const v=VIEW[key],tbl=document.getElementById('tbl-'+key);
+  const thead=tbl.querySelector('thead'),tbody=tbl.querySelector('tbody');
+  if(!v.rows.length){
+    thead.innerHTML='';tbody.innerHTML='<tr><td class="empty">조건에 맞는 부재가 없습니다.</td></tr>';return;
+  }
+  thead.innerHTML='<tr>'+v.cols.map(c=>{
+    const s=SORT[key];const ar=(s&&s.c===c)?(s.asc?' ▲':' ▼'):'';
+    return '<th onclick="doSort(\''+key+'\',\''+c.replace(/'/g,"\\'")+'\')">'+c+ar+'</th>';
+  }).join('')+'</tr>';
+  const MAX=800;
+  tbody.innerHTML=v.rows.slice(0,MAX).map(r=>'<tr>'+v.cols.map(c=>{
+    const val=r[c];
+    const isNum=typeof val==='number'||(/^[\d,.\-]+$/.test(String(val))&&String(val)!=='');
+    const isMark=/부재번호|MARK/i.test(c);
+    return '<td class="'+(isNum?'num ':'')+(isMark?'mark':'')+'">'+hl(val,terms)+'</td>';
+  }).join('')+'</tr>').join('')
+  +(v.rows.length>MAX?'<tr><td colspan="'+v.cols.length+'" class="empty">화면에는 '+MAX+'행까지만 표시됩니다. 전체 '+v.rows.length.toLocaleString()+'행은 엑셀 다운로드로 확인하세요.</td></tr>':'');
+}
+
+function doSort(key,c){
+  const s=SORT[key];
+  SORT[key]=(s&&s.c===c)?{c:c,asc:!s.asc}:{c:c,asc:true};
+  render(key);
+}
+function resetSearch(key){
+  document.getElementById('q-'+key).value='';
+  document.getElementById('fItem-'+key).value='';
+  document.getElementById('fKm-'+key).value='';
+  SORT[key]=null;render(key);
+}
+
+/* ================= 엑셀 다운로드 ================= */
+function stamp(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());
+}
+function saveSheet(rows,sheetName,fileName){
+  const ws=XLSX.utils.json_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  const w=Object.keys(rows[0]||{}).map(k=>({wch:Math.min(30,Math.max(10,k.length+4))}));
+  ws['!cols']=w;
+  XLSX.utils.book_append_sheet(wb,ws,sheetName.slice(0,31));
+  XLSX.writeFile(wb,fileName);
+}
+function exportXlsx(key){
+  const v=VIEW[key];
+  if(!v||!v.rows.length)return alert('다운로드할 검색 결과가 없습니다.');
+  saveSheet(v.rows,'검색결과',PROJECTS[key].title.replace(/\s/g,'')+'_검색결과_'+stamp()+'.xlsx');
+}
+function exportOrder(key){
+  const v=VIEW[key];
+  if(!v||!v.rows.length)return alert('다운로드할 검색 결과가 없습니다.');
+  if(!v.agg&&!confirm('현재 집계가 꺼져 있어 원본 행이 그대로 나갑니다.\n소부재 발주서는 보통 집계 ON 상태로 뽑습니다. 계속할까요?'))return;
+  const pick=r=>({
+    '부재번호':r['부재번호']??r['MARK']??'',
+    '규격':r['규격(DESCRIPTION)']??r['DESCRIPTION']??'',
+    'THK':r['THK']??'', 'WIDE':r['WIDE']??'', 'LENGTH':r['LENGTH']??'',
+    '재질':r['재질']??r['MATL']??'',
+    '발주수량':r['총수량']??r['TOTALQTY']??'',
+    '중량(Kg)':r['총중량(Kg)']??r['WEIGHT(Kg)']??'',
+    '비고':r['비고']??r['REMARK']??''
+  });
+  const rows=v.rows.map(pick);
+  const tq=rows.reduce((s,r)=>s+num(r['발주수량']),0);
+  const tw=rows.reduce((s,r)=>s+num(r['중량(Kg)']),0);
+  rows.push({'부재번호':'','규격':'','THK':'','WIDE':'','LENGTH':'','재질':'합계','발주수량':tq,'중량(Kg)':Math.round(tw*10)/10,'비고':''});
+  saveSheet(rows,'소부재발주',PROJECTS[key].title.replace(/\s/g,'')+'_소부재발주_'+stamp()+'.xlsx');
+}
+function copyMarks(key){
+  const v=VIEW[key];
+  if(!v||!v.rows.length)return alert('복사할 결과가 없습니다.');
+  const c=v.cols.find(x=>/부재번호|MARK/i.test(x));
+  if(!c)return alert('부재번호 열을 찾지 못했습니다.');
+  const txt=[...new Set(v.rows.map(r=>r[c]).filter(Boolean))].join('\n');
+  navigator.clipboard.writeText(txt)
+    .then(()=>alert('부재번호 '+txt.split('\n').length+'건을 복사했습니다.'))
+    .catch(()=>alert('복사 실패 — 브라우저 권한을 확인하세요.'));
+}
+</script>
 </body>
 </html>
