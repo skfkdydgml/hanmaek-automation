@@ -235,6 +235,33 @@
                 <strong>검색용 모델</strong>은 실시간 정보 수집·검증 → <strong>Cowork</strong>는 반복 작업 자동화. 두 기능을 조합하면 기억력에 의존하는 실무 80%를 줄일 수 있습니다.
             </div>
         </div>
+
+        <div style="background: #f0f4ff; padding: 16px; border-radius: 8px; border-left: 4px solid #667eea; margin-bottom: 20px;">
+            <div style="font-weight: 600; color: #333; margin-bottom: 12px;">📋 Claude Pro 모델 정보 & 설정</div>
+            <div style="font-size: 13px; line-height: 1.6; color: #555;">
+                <div style="margin-bottom: 10px;">
+                    <strong>✓ 검색용 모델 (claude.ai)</strong><br/>
+                    기본 모델: <strong>Claude Sonnet 5</strong> (2026년 6월 30일 출시)<br/>
+                    Context: 1M token | Max Output: 128K token<br/>
+                    <em style="color: #666;">→ Web Search toggle: ON 클릭만 하면 실시간 검색 활성화</em>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>✓ Effort 레벨 설정</strong> (모델명 옆 dropdown)<br/>
+                    Low → Medium → <strong>High(추천)</strong> → Xhigh → Max<br/>
+                    <em style="color: #666;">→ High 기본값으로 협력업체 검색에 충분함</em>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>✓ Cowork 자동화 모델</strong><br/>
+                    기본: Opus 4.8 | 업그레이드: Opus 5 (July 2026~)<br/>
+                    <em style="color: #666;">→ Pro에 모두 포함됨 (추가 비용 없음)</em>
+                </div>
+                <div>
+                    <strong>✓ Pro 포함 기능</strong><br/>
+                    Web Search · Memory · Adaptive Thinking · Effort Levels · Artifacts · Cowork · Research Mode<br/>
+                    <em style="color: #27ae60; font-weight: 500;">→ 모든 기능이 이미 Pro에 포함되어 있습니다!</em>
+                </div>
+            </div>
+        </div>
         
         <div class="toggle-buttons">
             <button class="toggle-btn active" onclick="filterWorkflows('all')">모두 보기</button>
@@ -251,6 +278,15 @@
                     <div class="card-title">1. 협력업체 공급 현황 검증</div>
                 </div>
                 <div class="method-badge">검색 모델 + 웹</div>
+                <div style="background: #fff9e6; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 모델 & 확장 (검색 상황별):</strong><br/>
+                    <span style="display: inline-block; margin-top: 8px;">
+                    • <strong>모델:</strong> Sonnet 5<br/>
+                    • <strong>Web Search:</strong> <span style="background: #d4edda; padding: 2px 6px; border-radius: 3px; font-weight: 600;">ON ⭐필수</span> (실시간 거래처 정보)<br/>
+                    • <strong>Effort 레벨:</strong> <span style="background: #d4edda; padding: 2px 6px; border-radius: 3px; font-weight: 600;">High ⭐권장</span> (정확성 우선)<br/>
+                    • <strong>추가:</strong> 음성 메모 또는 스크린샷 첨부하면 분석 정확도 +50%
+                    </span>
+                </div>
                 <div class="card-description">특정 협력업체의 최신 공급능력, 시간당 처리량, 단가를 실시간으로 검색·검증</div>
                 <div class="workflow-step"><strong>용도:</strong> ERP 입력 전 거래처 신뢰도 체크, 시장 단가 비교</div>
                 <div class="workflow-step"><strong>명령어 예시:</strong> "한맥중공업 협력업체 [회사명] 2026년 최신 처리능력과 납기일 검색"</div>
@@ -263,6 +299,15 @@
                     <div class="card-title">2. 철골 규격/기술기준 실시간 조회</div>
                 </div>
                 <div class="method-badge">검색 모델</div>
+                <div style="background: #fff9e6; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 모델 & 확장 (검색 상황별):</strong><br/>
+                    <span style="display: inline-block; margin-top: 8px;">
+                    • <strong>모델:</strong> Sonnet 5<br/>
+                    • <strong>Web Search:</strong> <span style="background: #d4edda; padding: 2px 6px; border-radius: 3px; font-weight: 600;">ON 권장</span> (최신 KS 기준 확인)<br/>
+                    • <strong>Effort 레벨:</strong> <span style="background: #fff3cd; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Medium 충분</span> (표준 규격은 변경 빈도 낮음)<br/>
+                    • <strong>웹검색 OFF 대안:</strong> 기존 규격 문서(PDF)를 업로드하면 로컬에서 빠르게 검색 가능
+                    </span>
+                </div>
                 <div class="card-description">KS(한국산업표준), 건축법, 안전기준을 실시간으로 조회하여 CP(제작도) 검토 시 참고</div>
                 <div class="workflow-step"><strong>용도:</strong> CP 검토 시 규격 오류 발견, 협력업체 지도·감시</div>
                 <div class="workflow-step"><strong>명령어 예시:</strong> "KS D0049 구조용 강재 최신 인장강도 기준과 용접부 허용응력 검색"</div>
@@ -275,6 +320,15 @@
                     <div class="card-title">3. 설치현장 최신 소식 모니터링</div>
                 </div>
                 <div class="method-badge">검색 모델</div>
+                <div style="background: #fff9e6; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 모델 & 확장 (검색 상황별):</strong><br/>
+                    <span style="display: inline-block; margin-top: 8px;">
+                    • <strong>모델:</strong> Sonnet 5<br/>
+                    • <strong>Web Search:</strong> <span style="background: #d4edda; padding: 2px 6px; border-radius: 3px; font-weight: 600;">ON 권장</span> (시장 정보 변동성 높음)<br/>
+                    • <strong>Effort 레벨:</strong> <span style="background: #e7f3ff; padding: 2px 6px; border-radius: 3px; font-weight: 600;">Medium 가능</span> (주기적 모니터링용)<br/>
+                    • <strong>최적화 팁:</strong> 원청사 뉴스레터를 텍스트로 붙여 넣으면 Effort: Low로도 충분
+                    </span>
+                </div>
                 <div class="card-description">원청사 공식 공지, 협력업체 이슈, 현장 단가 변동을 주 1회 자동 수집</div>
                 <div class="workflow-step"><strong>용도:</strong> 예상 외 납기 지연 조기 감지, 단가 협상 근거 수집</div>
                 <div class="workflow-step"><strong>명령어 예시:</strong> "2026년 8월 강철 원자재 시세와 철골 가공비 단가 추이 검색"</div>
@@ -288,6 +342,9 @@
                     <div class="card-title">4. 납기 현황 Excel 자동 정리</div>
                 </div>
                 <div class="method-badge cowork">Cowork 자동화</div>
+                <div style="background: #e8f5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 | Adaptive Thinking (ON) | 멀티스텝 병렬 처리
+                </div>
                 <div class="card-description">매일 아침 협력업체 연락처 10곳에서 진도율을 수집하여 Master Excel 자동 작성</div>
                 <div class="workflow-step"><strong>Cowork 작업:</strong> (1) 카톡/이메일 링크 수집 → (2) 진도율 파싱 → (3) Excel 통합 및 차트 생성</div>
                 <div class="workflow-step"><strong>스케줄:</strong> 매일 오전 7시 자동 실행 (기기 켜져 있을 필요 없음)</div>
@@ -300,6 +357,9 @@
                     <div class="card-title">5. 월 단위 공정 레포트 자동 생성</div>
                 </div>
                 <div class="method-badge cowork">Cowork 자동화</div>
+                <div style="background: #e8f5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 | Adaptive Thinking (ON) | PowerPoint 자동 생성
+                </div>
                 <div class="card-description">ERP에서 월별 실적 다운로드 → 분석 → PowerPoint 레포트 자동 작성 및 원청에 전송</div>
                 <div class="workflow-step"><strong>Cowork 작업:</strong> (1) ERP 자료 수집 → (2) 생산량/비용/품질 분석 → (3) 슬라이드 자동 작성 → (4) 메일 발송</div>
                 <div class="workflow-step"><strong>스케줄:</strong> 매월 말일 오후 6시 실행</div>
@@ -312,6 +372,9 @@
                     <div class="card-title">6. 거래처 협의록 자동 작성</div>
                 </div>
                 <div class="method-badge cowork">Cowork 자동화</div>
+                <div style="background: #e8f5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 | Adaptive Thinking (ON) | 음성 처리 + Word 문서 생성
+                </div>
                 <div class="card-description">거래처 미팅 음성 녹음 파일 업로드 → Cowork가 자동으로 협의록 작성 및 Word 저장</div>
                 <div class="workflow-step"><strong>Cowork 작업:</strong> (1) 음성→텍스트 변환 → (2) 주요 결정사항 추출 → (3) 양식에 맞게 정리 → (4) 서명 요청 메일 생성</div>
                 <div class="workflow-step"><strong>트리거:</strong> 미팅 후 MP3 파일을 Cowork에 드래그앤드롭</div>
@@ -324,6 +387,9 @@
                     <div class="card-title">7. 가공 공정 일정표 자동 업데이트</div>
                 </div>
                 <div class="method-badge cowork">Cowork 자동화</div>
+                <div style="background: #e8f5ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 | Adaptive Thinking (ON) | Google Calendar 동기화 + 데이터 검증
+                </div>
                 <div class="card-description">협력업체로부터 주 1회 공정 진도 리포트를 받아 → Master 스케줄 자동 갱신 → 원청에 자동 알림</div>
                 <div class="workflow-step"><strong>Cowork 작업:</strong> (1) 이메일 첨부 엑셀 수집 → (2) 데이터 검증 → (3) Google Calendar/Excel 동기화 → (4) Slack 알림</div>
                 <div class="workflow-step"><strong>조건:</strong> 공정 지연 감지 시 자동 경고</div>
@@ -337,6 +403,9 @@
                     <div class="card-title">8. 개인 업무 대시보드</div>
                 </div>
                 <div class="method-badge">웹페이지 (본 페이지)</div>
+                <div style="background: #f0f8ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 확장:</strong> 클라이언트 사이드 (HTML/JavaScript) | 서버 없음 | 로컬 스토리지 활용 가능
+                </div>
                 <div class="card-description">당일 협력업체 연락 현황, 예정된 미팅, 처리대기 문서를 한눈에 보는 대시보드</div>
                 <div class="workflow-step"><strong>포함 항목:</strong> Today's Tasks, 납기별 협력업체 상태, ERP 결재 대기 건수</div>
                 <div class="workflow-step"><strong>업데이트:</strong> 매 시간 자동 갱신 (또는 F5 새로고침)</div>
@@ -349,6 +418,9 @@
                     <div class="card-title">9. 협력업체 Contact 관리 시스템</div>
                 </div>
                 <div class="method-badge">웹페이지 (내부 전용)</div>
+                <div style="background: #f0f8ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 확장:</strong> 클라이언트 사이드 (HTML/JavaScript) | 로컬 검색 기능 | localStorage 활용
+                </div>
                 <div class="card-description">협력업체 연락처, 담당자, 공정 담당 범위, 최근 단가를 한 페이지에서 검색 가능</div>
                 <div class="workflow-step"><strong>기능:</strong> 검색, 필터링(지역/공정별), 마지막 연락일 기록, 납기율 Ranking</div>
                 <div class="workflow-step"><strong>데이터 소스:</strong> ERP + 내 메모 (로컬 파일로 관리)</div>
@@ -361,6 +433,9 @@
                     <div class="card-title">10. 위험 신호 조기 경보 시스템</div>
                 </div>
                 <div class="method-badge">웹페이지 + Cowork 연동</div>
+                <div style="background: #f5f0ff; padding: 10px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; color: #555;">
+                    <strong style="color: #333;">📌 모델 & 확장:</strong> Opus 4.8 (Cowork) + HTML/JavaScript (웹페이지) | Adaptive Thinking (ON) | 데이터 수집 + 클라이언트 분석
+                </div>
                 <div class="card-description">납기 지연 가능성, 단가 급등, 협력업체 휴업 소식을 빨간색 플래그로 표시</div>
                 <div class="workflow-step"><strong>데이터:</strong> (1) Cowork가 수집한 진도율 데이터 → (2) 웹페이지에서 자동 분석 → (3) 위험도 점수화</div>
                 <div class="workflow-step"><strong>알림:</strong> 위험도 > 70점이면 카톡 자동 발송</div>
