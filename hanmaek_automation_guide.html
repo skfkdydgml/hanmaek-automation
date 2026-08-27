@@ -6,114 +6,246 @@
 <title>한맥중공업 생산관리 통합 툴 - 링컨</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fflate/0.8.2/fflate.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
+:root{
+  --bg:#eaeef4;
+  --surface:#ffffff;
+  --surface-2:#f5f8fc;
+  --surface-3:#eef3fa;
+  --border:#d8e0ea;
+  --border-2:#c3cedc;
+  --text:#18222e;
+  --text-2:#4e5967;
+  --text-3:#828d9c;
+  --accent:#2b5cab;
+  --accent-dark:#1f4482;
+  --accent-soft:#e4edfa;
+  --ok:#137a4a;
+  --ok-soft:#e3f5eb;
+  --warn:#a86a00;
+  --warn-soft:#fdf3e0;
+  --err:#b5342a;
+  --err-soft:#fceceb;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(24,34,46,.07), 0 6px 18px rgba(24,34,46,.06);
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#333;min-height:100vh;padding:20px;text-align:left}
-.container{max-width:1400px;margin:0 auto}
-header{background:#fff;padding:26px 30px;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
-h1{color:#667eea;font-size:26px;margin-bottom:8px}
-.subtitle{color:#666;font-size:14px}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Segoe UI',
+              'Malgun Gothic','맑은 고딕',Roboto,'Noto Sans KR',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.65;
+  letter-spacing:-.01em;
+  padding:24px 18px 60px;
+  text-align:left;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:1440px;margin:0 auto}
 
-/* 상단 대탭 */
-.main-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-.main-tab{padding:13px 22px;border:none;background:rgba(255,255,255,.75);border-radius:10px 10px 0 0;cursor:pointer;font-weight:600;font-size:14px;color:#555;transition:.2s}
-.main-tab:hover{background:#fff}
-.main-tab.active{background:#fff;color:#667eea;box-shadow:0 -3px 0 #667eea inset}
+/* ---------- 헤더 ---------- */
+header{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-top:4px solid var(--accent);
+  border-radius:var(--radius);
+  padding:24px 28px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+h1{color:var(--text);font-size:24px;font-weight:700;letter-spacing:-.03em;margin-bottom:6px}
+.subtitle{color:var(--text-2);font-size:14px;font-weight:400}
+
+/* ---------- 대탭 ---------- */
+.main-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.main-tab{
+  padding:12px 22px;border:1px solid var(--border);background:var(--surface);
+  border-radius:var(--radius);cursor:pointer;font-family:inherit;
+  font-weight:600;font-size:14.5px;color:var(--text-2);transition:.15s;
+}
+.main-tab:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.main-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(43,92,171,.28)}
 .page{display:none}
 .page.active{display:block}
 
-/* 공통 카드 */
-.panel{background:#fff;border-radius:12px;padding:24px;box-shadow:0 4px 12px rgba(0,0,0,.08);margin-bottom:20px}
-.panel h2{font-size:18px;color:#333;margin-bottom:6px}
-.panel .desc{font-size:13px;color:#777;margin-bottom:16px;line-height:1.6}
+/* ---------- 소탭 ---------- */
+.sub-tabs{
+  display:flex;gap:4px;margin-bottom:18px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--border);
+  padding:5px;border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.sub-tab{
+  padding:10px 20px;border:none;background:transparent;border-radius:7px;
+  cursor:pointer;font-family:inherit;font-weight:600;font-size:14px;color:var(--text-2);transition:.15s;
+}
+.sub-tab:hover{background:var(--surface-3);color:var(--accent)}
+.sub-tab.active{background:var(--accent);color:#fff}
+.subpage{display:none}
+.subpage.active{display:block}
 
-/* 업로드 */
-.drop{border:2px dashed #c3cbe8;border-radius:10px;padding:30px 20px;text-align:center;background:#f8f9fc;cursor:pointer;transition:.2s}
-.drop:hover,.drop.over{border-color:#667eea;background:#eef1ff}
-.drop .big{font-size:15px;font-weight:600;color:#667eea;margin-bottom:6px}
-.drop .small{font-size:12px;color:#888;line-height:1.6}
-.file-info{margin-top:12px;padding:12px;border-radius:8px;background:#eafaf1;border-left:4px solid #27ae60;font-size:13px;color:#1e8449;display:none;line-height:1.7}
-.file-info.err{background:#fdecea;border-left-color:#e74c3c;color:#c0392b}
+/* ---------- 패널 ---------- */
+.panel{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px 28px;box-shadow:var(--shadow);margin-bottom:18px;
+}
+.panel h2{font-size:19px;font-weight:700;color:var(--text);letter-spacing:-.02em;margin-bottom:7px}
+.panel .desc{font-size:14px;color:var(--text-2);margin-bottom:18px;line-height:1.7}
 
-/* 검색 */
-.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.search-row input[type=text]{flex:1;min-width:240px;padding:12px 14px;border:2px solid #dfe3f0;border-radius:8px;font-size:14px}
-.search-row input[type=text]:focus{outline:none;border-color:#667eea}
-.search-row select{padding:12px 10px;border:2px solid #dfe3f0;border-radius:8px;font-size:13px;background:#fff;min-width:130px}
-.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:#444;background:#f3f5fd;padding:8px 14px;border-radius:8px;cursor:pointer;user-select:none}
-.chk input{width:16px;height:16px;cursor:pointer}
-.hint{font-size:12px;color:#888;margin-bottom:14px;line-height:1.6}
+/* ---------- 업로드 ---------- */
+.drop{
+  border:2px dashed var(--border-2);border-radius:var(--radius);padding:32px 20px;
+  text-align:center;background:var(--surface-2);cursor:pointer;transition:.15s;
+}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop .big{font-size:16px;font-weight:600;color:var(--accent);margin-bottom:6px}
+.drop .small{font-size:13px;color:var(--text-3);line-height:1.7}
+.file-info{
+  margin-top:14px;padding:14px 16px;border-radius:8px;background:var(--ok-soft);
+  border-left:4px solid var(--ok);font-size:13.5px;color:#0f5f3a;display:none;line-height:1.75;
+}
+.file-info.err{background:var(--err-soft);border-left-color:var(--err);color:#8f2820}
 
-/* 요약 */
-.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.sum-box{background:#f8f9fc;border-left:4px solid #667eea;border-radius:8px;padding:12px 14px}
-.sum-box .lbl{font-size:11px;color:#888;margin-bottom:4px}
-.sum-box .val{font-size:19px;font-weight:700;color:#333}
-.sum-box .val span{font-size:12px;font-weight:500;color:#888}
+/* ---------- 입력 ---------- */
+.search-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px;align-items:stretch}
+.search-row input[type=text],.search-row input[type=date],.search-row select,textarea{
+  font-family:inherit;font-size:14px;color:var(--text);background:var(--surface);
+  padding:11px 13px;border:1.5px solid var(--border-2);border-radius:8px;transition:.15s;
+}
+.search-row input[type=text]{flex:1;min-width:240px}
+.search-row select{min-width:140px;cursor:pointer}
+.search-row input:focus,.search-row select:focus,textarea:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+}
+input::placeholder,textarea::placeholder{color:var(--text-3)}
+.chk{
+  display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);
+  background:var(--surface-3);padding:10px 16px;border-radius:8px;cursor:pointer;
+  user-select:none;border:1.5px solid transparent;font-weight:500;
+}
+.chk:hover{border-color:var(--accent)}
+.chk input{width:17px;height:17px;cursor:pointer;accent-color:var(--accent)}
+.hint{font-size:13px;color:var(--text-2);margin-bottom:16px;line-height:1.75;
+  background:var(--surface-2);padding:11px 14px;border-radius:8px;border-left:3px solid var(--border-2)}
+.hint code{background:var(--surface-3);padding:1px 6px;border-radius:4px;
+  font-family:ui-monospace,'SFMono-Regular',Consolas,monospace;font-size:12.5px;color:var(--accent-dark)}
 
-/* 버튼 */
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.btn{padding:11px 18px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
-.btn-green{background:#27ae60;color:#fff}
-.btn-green:hover{background:#1e8449}
-.btn-blue{background:#667eea;color:#fff}
-.btn-blue:hover{background:#5a67d8}
-.btn-gray{background:#eceef5;color:#555}
-.btn-gray:hover{background:#dfe3f0}
+/* ---------- 요약 카드 ---------- */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.sum-box{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);
+  border-radius:8px;padding:13px 16px}
+.sum-box .lbl{font-size:12px;color:var(--text-3);margin-bottom:4px;font-weight:500}
+.sum-box .val{font-size:21px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sum-box .val span{font-size:13px;font-weight:500;color:var(--text-3);letter-spacing:0}
+
+/* ---------- 버튼 ---------- */
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.btn{padding:11px 19px;border:1px solid transparent;border-radius:8px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:600;transition:.15s;letter-spacing:-.01em}
+.btn-green{background:var(--ok);color:#fff}
+.btn-green:hover{background:#0f6640}
+.btn-blue{background:var(--accent);color:#fff}
+.btn-blue:hover{background:var(--accent-dark)}
+.btn-gray{background:var(--surface-3);color:var(--text-2);border-color:var(--border)}
+.btn-gray:hover{background:var(--border);color:var(--text)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 
-/* 표 */
-.table-wrap{overflow:auto;max-height:560px;border:1px solid #e8eaf2;border-radius:8px}
-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
-thead th{position:sticky;top:0;background:#667eea;color:#fff;padding:10px 8px;text-align:left;font-weight:600;font-size:11px;z-index:2;cursor:pointer;user-select:none}
-thead th:hover{background:#5a67d8}
-tbody td{padding:8px;border-bottom:1px solid #f0f1f6;color:#444}
-tbody tr:nth-child(even){background:#fafbff}
-tbody tr:hover{background:#eef1ff}
+/* ---------- 표 ---------- */
+.table-wrap{overflow:auto;max-height:600px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;white-space:nowrap}
+thead th{
+  position:sticky;top:0;background:var(--accent);color:#fff;padding:11px 10px;
+  text-align:left;font-weight:600;font-size:12.5px;z-index:2;cursor:pointer;
+  user-select:none;letter-spacing:-.01em;border-right:1px solid rgba(255,255,255,.14);
+}
+thead th:hover{background:var(--accent-dark)}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tbody tr:nth-child(even){background:var(--surface-2)}
+tbody tr:hover{background:var(--accent-soft)}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
-td.mark{font-weight:700;color:#5a67d8}
-mark{background:#ffe98a;padding:1px 2px;border-radius:2px}
-.empty{padding:40px;text-align:center;color:#aaa;font-size:14px}
+td.mark{font-weight:700;color:var(--accent-dark)}
+mark{background:#ffe89a;padding:1px 3px;border-radius:3px;color:var(--text)}
+.empty{padding:44px;text-align:center;color:var(--text-3);font-size:14px}
 
-/* 자동화 가이드(기존) */
-.toggle-buttons{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
-.toggle-btn{padding:10px 20px;border:2px solid #ddd;background:#fff;border-radius:6px;cursor:pointer;font-weight:500;font-size:13px}
-.toggle-btn.active{background:#667eea;color:#fff;border-color:#667eea}
-.workflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-bottom:20px}
-.workflow-card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 4px 12px rgba(0,0,0,.08);display:none}
+/* ---------- 상태 배지 ---------- */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.bd-가공{background:#eceef3;color:#4a5464}
+.bd-제작{background:#e4edfa;color:#1f4482}
+.bd-도장{background:#f2e8f8;color:#6b3c8c}
+.bd-포장{background:#fdf3e0;color:#8a5600}
+.bd-출하{background:#e3f5eb;color:#0f5f3a}
+
+/* ---------- 자동화 가이드 ---------- */
+.toggle-buttons{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.toggle-btn{padding:10px 20px;border:1px solid var(--border);background:var(--surface);
+  border-radius:8px;cursor:pointer;font-family:inherit;font-weight:600;font-size:14px;color:var(--text-2)}
+.toggle-btn:hover{border-color:var(--accent);color:var(--accent)}
+.toggle-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.workflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:18px}
+.workflow-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow);display:none}
 .workflow-card.show{display:block}
 .card-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.card-icon{width:40px;height:40px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
-.card-title{font-size:16px;font-weight:600}
-.card-description{color:#666;font-size:13px;line-height:1.6;margin-bottom:14px}
-.workflow-step{background:#f8f9fc;padding:12px;border-radius:6px;margin-bottom:9px;font-size:12px;color:#555;line-height:1.5;border-left:3px solid #667eea}
-.method-badge{display:inline-block;padding:4px 10px;background:#e0e7ff;color:#667eea;border-radius:12px;font-size:11px;font-weight:600;margin-bottom:10px}
-.method-badge.cowork{background:#f0f4ff;color:#5a67d8}
-.model-box{padding:10px;border-radius:6px;margin-bottom:12px;font-size:12px;color:#555;line-height:1.8}
-.model-box.s{background:#fff9e6}.model-box.c{background:#e8f5ff}.model-box.w{background:#f0f8ff}.model-box.h{background:#f5f0ff}
-.tagG{background:#d4edda;padding:2px 6px;border-radius:3px;font-weight:600}
-.tagY{background:#fff3cd;padding:2px 6px;border-radius:3px;font-weight:600}
-.tagB{background:#e7f3ff;padding:2px 6px;border-radius:3px;font-weight:600}
-.efficiency{font-size:12px;color:#27ae60;font-weight:500;margin-top:12px;padding-top:12px;border-top:1px solid #eee}
-.highlight{background:#fff3cd;padding:16px;border-radius:8px;border-left:4px solid #ffc107;margin-bottom:20px}
-.highlight-title{font-weight:600;margin-bottom:8px}
-.highlight-text{font-size:13px;color:#555;line-height:1.6}
-.info-box{background:#f0f4ff;padding:16px;border-radius:8px;border-left:4px solid #667eea;margin-bottom:20px;font-size:13px;line-height:1.7;color:#555}
-footer{background:#fff;padding:20px;border-radius:12px;text-align:center;color:#999;font-size:12px;margin-top:30px;line-height:1.8}
-@media(max-width:768px){.search-row input[type=text]{min-width:100%}h1{font-size:20px}}
+.card-icon{width:42px;height:42px;background:var(--accent);border-radius:9px;display:flex;
+  align-items:center;justify-content:center;color:#fff;font-size:19px;flex-shrink:0}
+.card-title{font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.02em}
+.card-description{color:var(--text-2);font-size:14px;line-height:1.7;margin-bottom:14px}
+.workflow-step{background:var(--surface-2);padding:12px 14px;border-radius:7px;margin-bottom:8px;
+  font-size:13.5px;color:var(--text-2);line-height:1.65;border-left:3px solid var(--accent)}
+.workflow-step strong{color:var(--text)}
+.method-badge{display:inline-block;padding:5px 12px;background:var(--accent-soft);color:var(--accent-dark);
+  border-radius:20px;font-size:12px;font-weight:600;margin-bottom:10px}
+.method-badge.cowork{background:#f2e8f8;color:#6b3c8c}
+.model-box{padding:12px 14px;border-radius:7px;margin-bottom:12px;font-size:13px;
+  color:var(--text-2);line-height:1.85;border:1px solid var(--border)}
+.model-box.s{background:var(--warn-soft)}
+.model-box.c{background:var(--accent-soft)}
+.model-box.w{background:var(--surface-2)}
+.model-box.h{background:#f5eefb}
+.model-box strong{color:var(--text)}
+.tagG{background:var(--ok-soft);color:#0f5f3a;padding:2px 8px;border-radius:5px;font-weight:600}
+.tagY{background:var(--warn-soft);color:#8a5600;padding:2px 8px;border-radius:5px;font-weight:600}
+.tagB{background:var(--accent-soft);color:var(--accent-dark);padding:2px 8px;border-radius:5px;font-weight:600}
+.efficiency{font-size:13.5px;color:var(--ok);font-weight:600;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.highlight{background:var(--warn-soft);padding:18px 20px;border-radius:var(--radius);
+  border-left:4px solid #e0a020;margin-bottom:18px}
+.highlight-title{font-weight:700;margin-bottom:8px;color:var(--text);font-size:15px}
+.highlight-text{font-size:14px;color:var(--text-2);line-height:1.75}
+.info-box{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);
+  padding:20px;border-radius:var(--radius);margin-bottom:18px;font-size:14px;line-height:1.85;
+  color:var(--text-2);box-shadow:var(--shadow)}
+.info-box strong{color:var(--text)}
+.notice{background:var(--warn-soft);border:1px solid #f0d9a8;border-left:4px solid #e0a020;
+  border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;line-height:1.75;color:#6b4400}
+.notice strong{color:#4a2f00}
+.maprow{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);
+  border-radius:8px;padding:16px;margin-top:14px;font-size:13.5px;color:var(--text-2)}
+
+footer{background:var(--surface);border:1px solid var(--border);padding:20px;border-radius:var(--radius);
+  text-align:center;color:var(--text-3);font-size:13px;margin-top:28px;line-height:1.85}
+
+@media(max-width:768px){
+  body{padding:14px 12px 40px;font-size:14px}
+  .panel{padding:20px 16px}
+  h1{font-size:20px}
+  .search-row input[type=text]{min-width:100%}
+  .main-tab,.sub-tab{flex:1;text-align:center}
+}
 </style>
 </head>
 <body>
 <div class="container">
 <header>
   <h1>🔧 한맥중공업 생산관리 통합 툴</h1>
-  <p class="subtitle">Claude Pro 자동화 가이드 + BOM 부재 검색 | 링컨님 전용</p>
+  <p class="subtitle">공사별 BOM 검색 · 현장 위치 추적 · 자동화 가이드 | 링컨님 전용</p>
 </header>
 
 <div class="main-tabs">
   <button class="main-tab active" onclick="showPage('guide',this)">📘 자동화 가이드</button>
-  <button class="main-tab" onclick="showPage('p_air',this)">🏭 P5 대기방지 · BOM</button>
-  <button class="main-tab" onclick="showPage('p_st2',this)">🏗️ P5 ST-2 · BOM</button>
+  <button class="main-tab" onclick="showPage('p_st2',this)">🏗️ P5 FAB ST-2</button>
+  <button class="main-tab" onclick="showPage('p_air',this)">🏭 P5 대기방지</button>
 </div>
 
 <!-- ============ BOM 페이지 템플릿 (JS로 채움) ============ -->
@@ -248,6 +380,12 @@ function showPage(id,btn){
   document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
 }
+function showSub(key,sub,btn){
+  document.querySelectorAll('#page-'+key+' .subpage').forEach(p=>p.classList.remove('active'));
+  document.getElementById('sub-'+key+'-'+sub).classList.add('active');
+  btn.parentNode.querySelectorAll('.sub-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
 function filterWorkflows(cat,btn){
   document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
@@ -255,6 +393,43 @@ function filterWorkflows(cat,btn){
     c.classList.remove('show');
     if(cat==='all'||c.classList.contains(cat))c.classList.add('show');
   });
+}
+
+/* ================= 전역 상태 (사용 전에 반드시 먼저 선언) ================= */
+const LOC={}, CHK={};
+
+/* 위치별 작업 상태 — 공정 순서대로 */
+const STATUS={
+  '가공장'    :['절단','개선가공','홀작업','가공완료'],
+  '제작장'    :['취부','용접','용접완료','제작완료'],
+  '도장장'    :['쇼트 전','쇼트완료','하도 전','하도완료','중도완료','상도 전','상도완료'],
+  '포장장'    :['상도 후 포장 전','포장 중','포장완료','서프라이스 체결 전','서프라이스 체결 완료'],
+  '자재야적장':['자재입고','불출대기','불출완료'],
+  '출하대기장':['출하대기','상차 중','상차완료']
+};
+const STATUS_ALL=[].concat(...Object.values(STATUS));
+/* 상태 → 배지 색 계열 */
+function statClass(s){
+  for(const [p,list] of Object.entries(STATUS)) if(list.includes(s))
+    return 'bd-'+(p==='가공장'?'가공':p==='제작장'?'제작':p==='도장장'?'도장':p==='포장장'?'포장':'출하');
+  return 'bd-가공';
+}
+function fillStatus(key){
+  const place=document.getElementById('lPlace-'+key).value;
+  const all=document.getElementById('lStatAll-'+key).checked;
+  const sel=document.getElementById('lStat-'+key);
+  const keep=sel.value;
+  const list=all?STATUS_ALL:(STATUS[place]||STATUS_ALL);
+  sel.innerHTML='<option value="">— 상태 선택 —</option>'
+    +list.map(s=>'<option'+(s===keep?' selected':'')+'>'+s+'</option>').join('')
+    +'<option value="__etc">＋ 직접 입력</option>';
+  toggleStatEtc(key);
+}
+function toggleStatEtc(key){
+  const sel=document.getElementById('lStat-'+key);
+  const inp=document.getElementById('lStatEtc-'+key);
+  inp.style.display=(sel.value==='__etc')?'block':'none';
+  if(sel.value!=='__etc')inp.value='';
 }
 
 /* ================= 공통 유틸 ================= */
@@ -271,15 +446,21 @@ function r1(n){return Math.round(n*10)/10;}
 
 /* ================= BOM 페이지 생성 ================= */
 const PROJECTS = {
-  p_air:{title:'P5 대기방지 공사',note:'설계 양식: HANMAEK REPORT (Each) · 정상 .xlsx'},
-  p_st2:{title:'P5 ST-2 공사',note:'설계 양식: BNS REPORT (Each) + GRID · 확장자만 .xls 인 탭구분 텍스트(CP949)'}
+  p_air:{title:'P5 대기방지',note:'설계 양식: HANMAEK REPORT (Each) · 정상 .xlsx'},
+  p_st2:{title:'P5 FAB ST-2',note:'설계 양식: BNS REPORT (Each) + GRID · 확장자만 .xls 인 탭구분 텍스트(CP949)'}
 };
 
 function buildPage(key){
   const p=PROJECTS[key];
   document.getElementById('page-'+key).innerHTML=`
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="showSub('${key}','bom',this)">📐 BOM 부재 검색</button>
+    <button class="sub-tab" onclick="showSub('${key}','loc',this)">📍 현장 위치 추적</button>
+  </div>
+
+  <div class="subpage active" id="sub-${key}-bom">
   <div class="panel">
-    <h2>📤 ${p.title} — BOM 업로드</h2>
+    <h2>📤 ${p.title} — 설계 BOM 업로드</h2>
     <p class="desc">${p.note}<br>파일은 <strong>이 브라우저 안에서만</strong> 처리되며 서버로 전송되지 않습니다.</p>
     <div class="drop" id="drop-${key}">
       <div class="big">📁 여기로 BOM 파일을 끌어다 놓으세요</div>
@@ -319,6 +500,68 @@ function buildPage(key){
     </div>
 
     <div class="table-wrap"><table id="tbl-${key}"><thead></thead><tbody></tbody></table></div>
+  </div>
+  </div>
+
+  <div class="subpage" id="sub-${key}-loc">
+  <div class="panel" id="loc-${key}">
+    <h2>📍 ${p.title} — 현장 위치 추적</h2>
+    <p class="desc">현장에서 확인한 부재번호와 수량을 적어 넣으면, <strong>업무 체크리스트</strong>에서 규격·중량·설치구간·공정현황을 자동으로 붙여 줍니다. 출하 때 "그 부재가 지금 어디 있는지" 바로 조회할 수 있습니다.</p>
+
+    <div class="notice">
+      <strong>⚠️ 작업일보는 매일 새로 올려야 합니다.</strong><br>
+      작업일보는 날짜별로 새 파일이 만들어지므로 <strong>저장하지 않습니다.</strong> 페이지를 새로 열 때마다 그날 파일을 다시 올려 주세요. 어제 파일로 조회하면 공정 현황이 실제와 달라집니다.
+    </div>
+    <div class="drop" id="cdrop-${key}" style="padding:20px">
+      <div class="big">📋 작업일보를 올려주세요 (Check list 시트 자동 인식)</div>
+      <div class="small">예: P5_FAB_(ST-1,ST-2)_작업일보_26_08_26.xlsx &nbsp;|&nbsp; IDMK·규격·중량·구간·공정현황을 자동으로 읽습니다</div>
+      <input type="file" id="cfile-${key}" accept=".xlsx,.xls,.csv,.txt" style="display:none">
+    </div>
+    <div class="file-info" id="cinfo-${key}"></div>
+    <div class="maprow" id="cmap-${key}" style="display:none">
+      <div style="font-weight:600;margin-bottom:10px">🔧 열 자동 인식 결과 — 틀리면 바꿔 주세요</div>
+      <div id="cmapBody-${key}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px"></div>
+    </div>
+
+    <div class="search-row">
+      <input type="date" id="lDate-${key}" style="padding:12px;border:2px solid #dfe3f0;border-radius:8px;font-size:14px">
+      <select id="lPlace-${key}" style="min-width:150px">
+        <option>제작장</option><option>도장장</option><option>포장장</option>
+        <option>가공장</option><option>자재야적장</option><option>출하대기장</option>
+      </select>
+      <input type="text" id="lPlaceEtc-${key}" placeholder="세부 위치 (예: 2공장 A베이) — 선택">
+    </div>
+    <div class="search-row">
+      <select id="lStat-${key}" style="min-width:230px;font-weight:600"></select>
+      <input type="text" id="lStatEtc-${key}" placeholder="상태 직접 입력" style="display:none;max-width:260px">
+      <label class="chk"><input type="checkbox" id="lStatAll-${key}"> 전체 상태 목록 보기</label>
+    </div>
+    <textarea id="lInput-${key}" rows="5" placeholder="부재번호와 수량을 한 줄에 하나씩 (수량 생략하면 1개)&#10;&#10;B1CFB001 24&#10;B1MG007 2&#10;FD1-2G001-003&#10;B1BK041,10"
+      style="width:100%;padding:12px 14px;border:2px solid #dfe3f0;border-radius:8px;font-size:14px;font-family:ui-monospace,Consolas,monospace;line-height:1.7;resize:vertical"></textarea>
+    <div class="hint">💡 <strong>체크리스트의 조립번호</strong>를 1순위로 찾고, 없으면 BOM의 부재번호(MARK)에서 찾습니다. 개체번호 <code>-001</code>이 붙어 있어도 됩니다. 구분자는 <strong>띄어쓰기 · 쉼표 · 탭</strong> 모두 가능합니다.</div>
+    <div class="btns">
+      <button class="btn btn-green" onclick="locAdd('${key}')">＋ 기록 추가</button>
+      <button class="btn btn-gray" onclick="document.getElementById('lInput-${key}').value=''">지우기</button>
+    </div>
+    <div class="file-info" id="lMsg-${key}"></div>
+
+    <h2 style="margin-top:26px">🗂️ 저장된 위치 기록</h2>
+    <div class="search-row">
+      <input type="text" id="lQ-${key}" placeholder="🔎 부재번호·위치·규격 검색">
+      <select id="lFilter-${key}"><option value="">위치 전체</option></select>
+      <input type="date" id="lFrom-${key}" style="padding:12px;border:2px solid #dfe3f0;border-radius:8px">
+      <input type="date" id="lTo-${key}" style="padding:12px;border:2px solid #dfe3f0;border-radius:8px">
+    </div>
+    <div class="summary" id="lSum-${key}"></div>
+    <div class="btns">
+      <button class="btn btn-green" onclick="locExport('${key}')">⬇️ 위치 기록 엑셀 다운로드</button>
+      <button class="btn btn-blue" onclick="locRestoreBtn('${key}')">📂 백업 파일 불러오기</button>
+      <button class="btn btn-gray" onclick="locUndo('${key}')">↩︎ 마지막 기록 취소</button>
+      <button class="btn btn-gray" onclick="locClear('${key}')">🗑️ 전체 삭제</button>
+      <input type="file" id="lFile-${key}" accept=".xlsx,.xls,.csv" style="display:none">
+    </div>
+    <div class="table-wrap"><table id="lTbl-${key}"><thead></thead><tbody></tbody></table></div>
+  </div>
   </div>`;
 
   const drop=document.getElementById('drop-'+key), fi=document.getElementById('file-'+key);
@@ -334,6 +577,26 @@ function buildPage(key){
   ['fItem-','fKm-','fMatl-','agg-'].forEach(pre=>{
     document.getElementById(pre+key).addEventListener('change',()=>render(key));
   });
+
+  /* 위치 기록 */
+  const cd=document.getElementById('cdrop-'+key), cf=document.getElementById('cfile-'+key);
+  cd.onclick=()=>cf.click();
+  cd.ondragover=e=>{e.preventDefault();cd.classList.add('over')};
+  cd.ondragleave=()=>cd.classList.remove('over');
+  cd.ondrop=e=>{e.preventDefault();cd.classList.remove('over');if(e.dataTransfer.files[0])readChk(key,e.dataTransfer.files[0])};
+  cf.onchange=e=>{if(e.target.files[0])readChk(key,e.target.files[0])};
+
+  document.getElementById('lDate-'+key).value=new Date().toISOString().slice(0,10);
+  fillStatus(key);
+  document.getElementById('lPlace-'+key).addEventListener('change',()=>fillStatus(key));
+  document.getElementById('lStatAll-'+key).addEventListener('change',()=>fillStatus(key));
+  document.getElementById('lStat-'+key).addEventListener('change',()=>toggleStatEtc(key));
+  document.getElementById('lQ-'+key).addEventListener('input',()=>locRender(key));
+  ['lFilter-','lFrom-','lTo-'].forEach(pre=>{
+    document.getElementById(pre+key).addEventListener('change',()=>locRender(key));
+  });
+  document.getElementById('lFile-'+key).onchange=e=>{if(e.target.files[0])locRestore(key,e.target.files[0])};
+  LOC[key]=locLoad(key);
 }
 buildPage('p_air');buildPage('p_st2');
 
@@ -417,7 +680,8 @@ function readFile(key,file){
       info.innerHTML='✅ <strong>'+file.name+'</strong><br>형식 판별: '+mode
         +'<br>사용 데이터: <strong>'+data.length.toLocaleString()+'행</strong> · 열 '+DATA[key].cols.length+'개'+noteTotal;
       document.getElementById('search-'+key).style.display='block';
-      fillFilters(key);render(key);
+      document.getElementById('loc-'+key).style.display='block';
+      fillFilters(key);render(key);locRender(key);
     }catch(err){
       info.className='file-info err';
       info.innerHTML='❌ 읽기 실패: '+err.message+'<br>엑셀에서 다시 저장(.xlsx)한 뒤 시도해 보세요.';
@@ -695,6 +959,406 @@ function exportOrder(key){
     sheet:'소부재리스트',
     file:PROJECTS[key].title.replace(/\s/g,'')+'_소부재발주_'+stamp()+'.xlsx'
   });
+}
+
+/* ================= 📍 현장 위치 기록 (작업일보 Check list 기준) ================= */
+const LKEY=k=>'hanmaek_loc_'+k;
+
+/* ---- 작업일보 읽기 ----
+   Check list 시트는 3행=공정 그룹명(병합), 4행=날짜/수량/중량, 5행부터 데이터 구조이므로
+   'IDMK' 가 들어 있는 행을 찾아 헤더로 삼고, 바로 아래 행을 하위 헤더로 합쳐 열 이름을 만든다 */
+/* 파일명에서 날짜를 읽어 오늘과 대조한다 (예: ..._26_08_26.xlsx / ..._260826.xlsx) */
+function fileDate(name){
+  let m=name.match(/(\d{2})[_\-.](\d{2})[_\-.](\d{2})(?!\d)/);
+  if(m)return '20'+m[1]+'-'+m[2]+'-'+m[3];
+  m=name.match(/(?:^|[^\d])(\d{2})(\d{2})(\d{2})(?!\d)/);
+  if(m)return '20'+m[1]+'-'+m[2]+'-'+m[3];
+  return '';
+}
+function readChk(key,file){
+  const info=document.getElementById('cinfo-'+key);
+  info.style.display='block';info.className='file-info';
+  info.innerHTML='⏳ 읽는 중... ('+file.name+')';
+  const fr=new FileReader();
+  fr.onload=ev=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array',cellDates:true});
+      /* Check list 시트 우선 선택 */
+      let sn=wb.SheetNames.find(n=>/check\s*list|체크\s*리스트/i.test(n));
+      if(!sn){
+        sn=wb.SheetNames.find(n=>{
+          const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false,range:0});
+          return a.slice(0,15).some(r=>r.some(c=>/IDMK|ASSM|조립번호/i.test(String(c))));
+        });
+      }
+      if(!sn)throw new Error('IDMK(조립번호) 열이 있는 시트를 찾지 못했습니다.');
+
+      const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});
+      const norm=v=>String(v??'').replace(/\s+/g,' ').trim();
+      /* 헤더 행 찾기 */
+      let hr=-1;
+      for(let i=0;i<Math.min(20,aoa.length);i++){
+        if(aoa[i].some(c=>/^IDMK$|조립번호|ASSM/i.test(norm(c)))){hr=i;break;}
+      }
+      if(hr<0)throw new Error('IDMK 헤더 행을 찾지 못했습니다.');
+
+      /* 하위 헤더 행 판정 (날짜/수량/중량 이 2개 이상) */
+      const sub=aoa[hr+1]||[];
+      const hasSub=sub.filter(c=>/^(날짜|수량|중량|출하중량|#번들)$/.test(norm(c))).length>=2;
+      const subRow=hasSub?sub:null;
+
+      /* 병합된 그룹명을 오른쪽으로 이어 붙여 복합 열 이름 생성 */
+      const width=Math.max(...aoa.slice(hr,hr+2).map(r=>r.length));
+      const names=[];let carry='';
+      for(let c=0;c<width;c++){
+        const g=norm(aoa[hr][c]);
+        if(g)carry=g;
+        const s=subRow?norm(subRow[c]):'';
+        let n=s?((g||carry)+'_'+s):(g||'');
+        if(!n)n='열'+(c+1);
+        while(names.includes(n))n+='_';
+        names.push(n);
+      }
+
+      const start=hr+(subRow?2:1);
+      const rows=[];
+      for(let i=start;i<aoa.length;i++){
+        const r=aoa[i];if(!r)continue;
+        const o={};let any=false;
+        names.forEach((n,c)=>{const v=norm(r[c]);o[n]=v;if(v)any=true;});
+        if(any)rows.push(o);
+      }
+
+      /* 핵심 열 자동 지정 */
+      const find=(kw,ex)=>names.find(n=>!(ex||[]).includes(n)&&kw.some(k=>n.toUpperCase().includes(k.toUpperCase())));
+      const map={
+        id   : find(['IDMK'])||find(['조립번호'])||find(['ASSM'])||'',
+        품명 : find(['품명'])||'',
+        규격 : names.find(n=>/^규격/.test(n))||find(['규격','DESCRIPTION'])||'',
+        길이 : names.find(n=>/^길이/.test(n))||find(['길이','LENGTH'])||'',
+        수량 : names.find(n=>/^수량$/.test(n))||'',
+        중량 : names.find(n=>/^중량$/.test(n))||'',
+        도장면적: find(['도장면적'])||'',
+        재질 : find(['재질','MATL'])||'',
+        구분 : names.find(n=>/^구분$/.test(n))||'',
+        절주 : find(['절주'])||'',
+        업체 : find(['제작업체'])||'',
+        출하순서: find(['출하순서'])||'',
+        구간L: find(['구간 Level','구간Level','구간_Level'])||names.find(n=>/구간.*Level/i.test(n))||'',
+        구간Y: names.find(n=>/구간\(Y\)/.test(n))||'',
+        구간X: names.find(n=>/구간\(X\)/.test(n))||'',
+        비고 : find(['Remark','비고'])||''
+      };
+      /* 공정 그룹 = '_날짜' 로 끝나는 열 */
+      const stages=names.filter(n=>/_날짜$/.test(n)).map(n=>{
+        const g=n.replace(/_날짜$/,'');
+        return {name:g.replace(/\s+/g,''), 날짜:n,
+                수량:names.find(x=>x===g+'_수량')||'',
+                중량:names.find(x=>x===g+'_중량')||names.find(x=>x===g+'_출하중량')||''};
+      });
+      map.stages=stages;
+
+      if(!map.id)throw new Error('IDMK 열을 특정하지 못했습니다.');
+      /* IDMK 가 비어 있는 행(소계·여백 등)은 조회 대상에서 제외 */
+      const data=rows.filter(r=>clean(r[map.id])!=='');
+      if(!data.length)throw new Error('IDMK 값이 있는 데이터 행이 없습니다.');
+      CHK[key]={rows:data,cols:names,map,sheet:sn,name:file.name};
+
+      const tot=data.reduce((s,r)=>s+num(r[map.중량]),0);
+      const fd=fileDate(file.name), today=new Date().toISOString().slice(0,10);
+      let dnote='';
+      if(fd&&fd!==today)dnote='<br>🔴 <strong>이 작업일보는 '+fd+' 자입니다. 오늘('+today+')이 아닙니다.</strong> 최신 파일이 맞는지 확인하세요.';
+      else if(fd)dnote='<br>🟢 오늘('+fd+') 자 작업일보입니다.';
+      CHK[key].날짜=fd||today;
+      info.className=(fd&&fd!==today)?'file-info err':'file-info';
+      info.innerHTML='✅ <strong>'+file.name+'</strong> › 시트 「'+sn+'」'
+        +'<br>개체 <strong>'+data.length.toLocaleString()+'기</strong> · '
+        +'조립번호 <strong>'+new Set(data.map(r=>clean(r[map.id]))).size+'종</strong> · '
+        +'총중량 <strong>'+r1(tot/1000).toLocaleString()+' ton</strong>'
+        +'<br>인식된 공정: <strong>'+(stages.length?stages.map(s=>s.name).join(' → '):'없음')+'</strong>'
+        +dnote;
+      drawMap(key);
+      locRender(key);
+    }catch(err){
+      info.className='file-info err';
+      info.innerHTML='❌ 읽기 실패: '+err.message;
+    }
+  };
+  fr.readAsArrayBuffer(file);
+}
+
+/* 인식 결과 확인 및 수동 변경 */
+function drawMap(key){
+  const c=CHK[key];if(!c)return;
+  const body=document.getElementById('cmapBody-'+key);
+  const opt=sel=>'<option value="">— 없음 —</option>'+c.cols.map(x=>'<option'+(x===sel?' selected':'')+'>'+x+'</option>').join('');
+  const F=[['id','조회 기준 번호'],['규격','규격'],['길이','길이'],['중량','중량(개당)'],
+           ['재질','재질'],['구간L','구간 Level'],['구간Y','구간(Y)'],['구간X','구간(X)']];
+  body.innerHTML=F.map(([f,lbl])=>
+    '<div><div style="color:#888;font-size:11px;margin-bottom:4px">'+lbl+'</div>'
+    +'<select onchange="CHK[\''+key+'\'].map.'+f+'=this.value" style="width:100%;padding:7px;border:1px solid #dfe3f0;border-radius:6px;font-size:12px">'
+    +opt(c.map[f])+'</select></div>').join('')
+    +'<div style="grid-column:1/-1;color:#666;font-size:12px;padding-top:8px;border-top:1px solid #e8eaf2;margin-top:4px">'
+    +'공정 진행 판정 기준: 각 공정의 <strong>날짜 칸에 값이 있으면 완료</strong>로 봅니다.</div>';
+  document.getElementById('cmap-'+key).style.display='block';
+}
+
+function locLoad(key){
+  try{const s=localStorage.getItem(LKEY(key));return s?JSON.parse(s):[];}
+  catch(e){return [];}
+}
+function locSave(key){
+  try{localStorage.setItem(LKEY(key),JSON.stringify(LOC[key]));return true;}
+  catch(e){console.warn('브라우저 저장 실패',e);return false;}
+}
+
+/* 조립번호 조회 — 체크리스트 1순위, 없으면 BOM 보충 */
+function findSpec(key,code){
+  const up=String(code).trim().toUpperCase();
+  const base=up.replace(/-\d{1,3}$/,'');
+  const c=CHK[key];
+
+  if(c&&c.map.id){
+    const m=c.map;
+    const hit=c.rows.filter(r=>{
+      const v=clean(r[m.id]).toUpperCase();
+      return v===up||v===base;
+    });
+    if(hit.length){
+      const s=hit[0];
+      /* 공정별 완료 기수 집계 — 같은 조립번호라도 개체마다 진행이 다르다 */
+      const prog=m.stages.map(st=>({
+        name:st.name,
+        done:hit.filter(r=>clean(r[st.날짜])!=='').length
+      }));
+      const reached=prog.filter(p=>p.done>0);
+      const 구간=[m.구간L&&clean(s[m.구간L]),m.구간Y&&clean(s[m.구간Y]),m.구간X&&clean(s[m.구간X])]
+                 .filter(Boolean).join(' / ');
+      return {
+        출처:'체크리스트', 구분:'조립부재',
+        품명:m.품명?clean(s[m.품명]):'',
+        규격:m.규격?clean(s[m.규격]):'',
+        길이:m.길이?clean(s[m.길이]):'',
+        재질:m.재질?clean(s[m.재질]):'',
+        도장면적:m.도장면적?num(s[m.도장면적]):0,
+        공사:m.구분?clean(s[m.구분]):'',
+        절주:m.절주?clean(s[m.절주]):'',
+        업체:m.업체?clean(s[m.업체]):'',
+        출하순서:m.출하순서?clean(s[m.출하순서]):'',
+        구간:구간,
+        단중:m.중량?r1(num(s[m.중량])):0,
+        총기수:hit.length,
+        최종공정:reached.length?reached[reached.length-1].name:'미착수',
+        진행현황:prog.filter(p=>p.done>0).map(p=>p.name+' '+p.done).join(' / ')||'미착수'
+      };
+    }
+  }
+  if(DATA[key]){
+    const b=findSpecBOM(key,code);
+    if(b.구분!=='⚠️미확인')
+      return Object.assign({출처:'BOM',길이:b.LENGTH,구간:'',총기수:'',최종공정:'',진행현황:''},b);
+  }
+  return {구분:'⚠️미확인',출처:(CHK[key]||DATA[key])?'':'파일없음'};
+}
+
+function findSpecBOM(key,code){
+  const d=DATA[key];
+  if(!d)return {구분:'⚠️미확인'};
+  const g=c=>col(key,c);
+  const cMark=g(C.mark),cAssm=g(C.assm),cQty=g(C.qty),cWgt=g(C.wgt);
+  const up=String(code).trim().toUpperCase();
+  const hit=d.rows.filter(r=>clean(r[cMark]).toUpperCase()===up);
+  if(hit.length){
+    let q=0,w=0;hit.forEach(r=>{q+=num(r[cQty]);w+=num(r[cWgt]);});
+    const s=hit[0];
+    return {구분:'파트부재',규격:clean(s[g(C.desc)]),길이:clean(s[g(C.len)]),
+      재질:clean(s[g(C.matl)]),품명:clean(s[g(C.item)]),
+      단중:q>0?Math.round(w/q*100)/100:0};
+  }
+  const base=up.replace(/-\d{1,3}$/,'');
+  for(const t of [up,base]){
+    const rs=d.rows.filter(r=>clean(r[cAssm]).toUpperCase()===t);
+    if(!rs.length)continue;
+    let w=0;rs.forEach(r=>w+=num(r[cWgt]));
+    const cMain=col(key,['MAIN']);
+    const n=cMain?rs.filter(r=>clean(r[cMain])!=='').length:0;
+    const s=rs.find(r=>cMain&&clean(r[cMain])!=='')||rs[0];
+    return {구분:'조립부재',규격:clean(s[g(C.desc)]),길이:clean(s[g(C.len)]),
+      재질:clean(s[g(C.matl)]),품명:clean(s[g(C.item)]),
+      단중:n>0?r1(w/n):r1(w)};
+  }
+  return {구분:'⚠️미확인'};
+}
+
+/* ---- 기록 추가 ---- */
+function locAdd(key){
+  const msg=document.getElementById('lMsg-'+key);
+  const date=document.getElementById('lDate-'+key).value;
+  const place=document.getElementById('lPlace-'+key).value;
+  const etc=document.getElementById('lPlaceEtc-'+key).value.trim();
+  const sv=document.getElementById('lStat-'+key).value;
+  const stat=(sv==='__etc')?document.getElementById('lStatEtc-'+key).value.trim():sv;
+  const raw=document.getElementById('lInput-'+key).value;
+  msg.style.display='block';msg.className='file-info';
+
+  if(!date){msg.className='file-info err';msg.innerHTML='❌ 날짜를 먼저 선택하세요.';return;}
+  if(!stat){msg.className='file-info err';msg.innerHTML='❌ 현재상태를 선택하세요. (직접 입력을 고르셨다면 내용을 적어 주세요)';return;}
+  const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){msg.className='file-info err';msg.innerHTML='❌ 조립번호를 입력하세요.';return;}
+  if(!CHK[key]&&!DATA[key]){msg.className='file-info err';msg.innerHTML='❌ 작업일보(체크리스트)를 먼저 올려주세요.';return;}
+
+  let ok=0,miss=[],over=[];
+  lines.forEach(line=>{
+    const p=line.split(/[\s,\t]+/).filter(Boolean);
+    const code=p[0];
+    const qty=p.length>1?(num(p[1])||1):1;
+    const sp=findSpec(key,code);
+    if(sp.구분==='⚠️미확인')miss.push(code);
+    else if(sp.총기수&&qty>sp.총기수)over.push(code+' ('+qty+'>'+sp.총기수+'기)');
+    LOC[key].push({
+      id:Date.now()+'_'+Math.random().toString(36).slice(2,7),
+      날짜:date, 위치:place, 상태:stat, 세부위치:etc, 조립번호:code, 수량:qty,
+      품명:sp.품명||'', 규격:sp.규격||'', 길이:sp.길이||'', 재질:sp.재질||'',
+      단중:sp.단중||0, 중량:r1((sp.단중||0)*qty),
+      도장면적:sp.도장면적?r1(sp.도장면적*qty):'',
+      구간:sp.구간||'', 공사:sp.공사||'', 절주:sp.절주||'', 업체:sp.업체||'',
+      출하순서:sp.출하순서||'', 총기수:sp.총기수||'',
+      최종공정:sp.최종공정||'', 진행현황:sp.진행현황||'', 출처:sp.출처||'',
+      일보날짜:(CHK[key]&&CHK[key].날짜)||''
+    });
+    ok++;
+  });
+
+  const saved=locSave(key);
+  let html='✅ <strong>'+ok+'건</strong> 추가했습니다.';
+  if(over.length)html+='<br>⚠️ 체크리스트 총 기수보다 많이 입력됨: <strong>'+over.slice(0,6).join(', ')+'</strong>';
+  if(miss.length)html+='<br>⚠️ 못 찾은 번호 '+miss.length+'건: <strong>'+miss.slice(0,10).join(', ')+(miss.length>10?' 외':'')+'</strong>';
+  if(!saved)html+='<br>⚠️ 브라우저 저장 실패 — 반드시 엑셀로 다운로드하세요.';
+  msg.innerHTML=html;
+  if(miss.length||over.length)msg.className='file-info err';
+  document.getElementById('lInput-'+key).value='';
+  locRender(key);
+}
+
+const LCOLS=['날짜','위치','상태','세부위치','조립번호','품명','규격','길이','재질','수량','단중','중량','구간','진행현황'];
+
+function locRender(key){
+  const all=LOC[key]||[];
+  const q=document.getElementById('lQ-'+key).value.trim().toLowerCase();
+  const fp=document.getElementById('lFilter-'+key).value;
+  const from=document.getElementById('lFrom-'+key).value;
+  const to=document.getElementById('lTo-'+key).value;
+
+  const sel=document.getElementById('lFilter-'+key);
+  const places=[...new Set(all.map(r=>r.위치))].sort();
+  if(sel.options.length-1!==places.length)
+    sel.innerHTML='<option value="">위치 전체</option>'+places.map(p=>'<option'+(p===fp?' selected':'')+'>'+p+'</option>').join('');
+
+  const rows=all.filter(r=>{
+    if(fp&&r.위치!==fp)return false;
+    if(from&&r.날짜<from)return false;
+    if(to&&r.날짜>to)return false;
+    if(q){
+      const blob=[r.조립번호,r.위치,r.상태,r.세부위치,r.규격,r.재질,r.품명,r.구간,r.최종공정].join(' ').toLowerCase();
+      if(!q.split(/\s+/).every(t=>blob.includes(t)))return false;
+    }
+    return true;
+  }).sort((a,b)=>String(b.날짜).localeCompare(String(a.날짜))||String(b.id).localeCompare(String(a.id)));
+
+  const qty=rows.reduce((s,r)=>s+num(r.수량),0);
+  const wgt=rows.reduce((s,r)=>s+num(r.중량),0);
+  const miss=rows.filter(r=>!r.규격&&!r.단중).length;
+  document.getElementById('lSum-'+key).innerHTML=`
+    <div class="sum-box"><div class="lbl">기록 건수</div><div class="val">${rows.length.toLocaleString()}<span> 건</span></div></div>
+    <div class="sum-box"><div class="lbl">확인 위치</div><div class="val">${new Set(rows.map(r=>r.위치)).size}<span> 곳</span></div></div>
+    <div class="sum-box"><div class="lbl">총 수량</div><div class="val">${qty.toLocaleString()}<span> 기</span></div></div>
+    <div class="sum-box"><div class="lbl">총 중량</div><div class="val">${r1(wgt/1000).toLocaleString()}<span> ton</span></div></div>
+    <div class="sum-box"><div class="lbl">미확인</div><div class="val" style="${miss?'color:var(--err)':''}">${miss}<span> 건</span></div></div>`;
+
+  const tbl=document.getElementById('lTbl-'+key);
+  const th=tbl.querySelector('thead'),tb=tbl.querySelector('tbody');
+  if(!rows.length){
+    th.innerHTML='';
+    tb.innerHTML='<tr><td class="empty">'+(all.length?'조건에 맞는 기록이 없습니다.':'아직 기록이 없습니다. 위에서 조립번호를 입력해 추가하세요.')+'</td></tr>';
+    return;
+  }
+  th.innerHTML='<tr>'+LCOLS.map(c=>'<th>'+c+'</th>').join('')+'<th>삭제</th></tr>';
+  tb.innerHTML=rows.slice(0,600).map(r=>'<tr>'+LCOLS.map(c=>{
+    const v=r[c]??'';
+    const isNum=['수량','단중','중량','길이'].includes(c);
+    const warn=(c==='조립번호'&&!r.규격&&!r.단중);
+    if(c==='상태'&&v)return '<td><span class="badge '+statClass(v)+'">'+v+'</span></td>';
+    return '<td class="'+(isNum?'num ':'')+(c==='조립번호'?'mark':'')+'"'+(warn?' style="color:var(--err)"':'')+'>'+v+'</td>';
+  }).join('')+'<td><span onclick="locDel(\''+key+'\',\''+r.id+'\')" style="cursor:pointer;color:var(--err)">✕</span></td></tr>').join('')
+  +(rows.length>600?'<tr><td colspan="'+(LCOLS.length+1)+'" class="empty">화면에는 600건까지만 표시됩니다. 전체는 엑셀로 확인하세요.</td></tr>':'');
+}
+
+function locDel(key,id){LOC[key]=LOC[key].filter(r=>r.id!==id);locSave(key);locRender(key);}
+function locUndo(key){
+  if(!LOC[key].length)return alert('취소할 기록이 없습니다.');
+  LOC[key].pop();locSave(key);locRender(key);
+}
+function locClear(key){
+  if(!LOC[key].length)return alert('삭제할 기록이 없습니다.');
+  if(!confirm('위치 기록 '+LOC[key].length+'건을 모두 삭제합니다.\n먼저 엑셀로 다운로드하셨는지 확인하세요.\n\n계속할까요?'))return;
+  LOC[key]=[];locSave(key);locRender(key);
+}
+
+function locExport(key){
+  const all=LOC[key]||[];
+  if(!all.length)return alert('다운로드할 기록이 없습니다.');
+  const head=['날짜','위치','상태','세부위치','조립번호','공사','절주','품명','규격','길이','재질',
+              '수량','단중(Kg)','중량(Kg)','도장면적','구간','제작업체','출하순서','총기수','최종공정','진행현황','작업일보날짜'];
+  const body=all.slice().sort((a,b)=>String(a.날짜).localeCompare(String(b.날짜))||String(a.위치).localeCompare(String(b.위치)))
+    .map(r=>[r.날짜,r.위치,r.상태,r.세부위치,r.조립번호,r.공사,r.절주,r.품명,r.규격,keepExact(r.길이),r.재질,
+             keepNum(r.수량),keepNum(r.단중),keepNum(r.중량),keepNum(r.도장면적),r.구간,
+             r.업체,r.출하순서,keepNum(r.총기수),r.최종공정,r.진행현황,r.일보날짜||'']);
+  saveBook({
+    aoa:[[],[],head,...body],
+    lastColIdx:22,
+    formulas:[['L2','SUBTOTAL(9,L3:L1048576)'],['N2','SUBTOTAL(9,N3:N1048576)']],
+    filterRef:'A3:V3',
+    widths:[12,12,20,16,18,8,8,10,22,9,10,7,10,12,10,18,12,10,8,12,26,12],
+    sheet:'현장위치기록',
+    file:PROJECTS[key].title.replace(/\s/g,'')+'_현장위치기록_'+stamp()+'.xlsx'
+  });
+}
+
+function locRestoreBtn(key){document.getElementById('lFile-'+key).click();}
+function locRestore(key,file){
+  const msg=document.getElementById('lMsg-'+key);
+  msg.style.display='block';msg.className='file-info';
+  const fr=new FileReader();
+  fr.onload=ev=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{range:2,defval:'',raw:false});
+      let n=0;
+      rows.forEach(r=>{
+        const code=String(r['조립번호']??'').trim();
+        if(!code)return;
+        LOC[key].push({
+          id:Date.now()+'_'+Math.random().toString(36).slice(2,7),
+          날짜:String(r['날짜']??'').trim(), 위치:String(r['위치']??'').trim(), 상태:String(r['상태']??'').trim(),
+          세부위치:String(r['세부위치']??'').trim(), 조립번호:code,
+          수량:num(r['수량'])||1, 품명:String(r['품명']??'').trim(),
+          규격:String(r['규격']??'').trim(), 길이:String(r['길이']??'').trim(),
+          재질:String(r['재질']??'').trim(), 단중:num(r['단중(Kg)']), 중량:num(r['중량(Kg)']),
+          도장면적:num(r['도장면적']), 구간:String(r['구간']??'').trim(),
+          공사:String(r['공사']??'').trim(), 절주:String(r['절주']??'').trim(),
+          업체:String(r['제작업체']??'').trim(), 출하순서:String(r['출하순서']??'').trim(),
+          총기수:r['총기수']??'', 최종공정:String(r['최종공정']??'').trim(),
+          진행현황:String(r['진행현황']??'').trim(), 일보날짜:String(r['작업일보날짜']??'').trim()
+        });n++;
+      });
+      locSave(key);locRender(key);
+      msg.innerHTML='✅ 백업에서 <strong>'+n+'건</strong>을 불러왔습니다. (기존 기록에 추가)';
+    }catch(e){
+      msg.className='file-info err';
+      msg.innerHTML='❌ 불러오기 실패: '+e.message;
+    }
+  };
+  fr.readAsArrayBuffer(file);
 }
 
 function copyMarks(key){
