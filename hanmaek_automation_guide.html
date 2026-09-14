@@ -175,6 +175,8 @@ tbody tr:nth-child(even){background:var(--surface-2)}
 tbody tr:hover{background:var(--accent-soft)}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 td.mark{font-weight:700;color:var(--accent-dark)}
+td.ed{border-bottom:1px dashed var(--accent);cursor:text;min-width:60px}
+td.ed:focus{outline:none;background:#fffbe6;box-shadow:inset 0 0 0 2px var(--accent)}
 mark{background:#ffe89a;padding:1px 3px;border-radius:3px;color:var(--text)}
 .empty{padding:44px;text-align:center;color:var(--text-3);font-size:14px}
 
@@ -277,12 +279,61 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="highlight-text"><strong>검색용 모델</strong>은 실시간 정보 수집·검증 → <strong>Cowork</strong>는 반복 작업 자동화. 두 기능을 조합하면 기억력에 의존하는 실무 80%를 줄일 수 있습니다.</div>
   </div>
   <div class="info-box">
-    <div style="font-weight:600;color:#333;margin-bottom:10px">📋 Claude Pro 모델 정보 &amp; 설정</div>
-    <strong>✓ 검색용 모델</strong> — Claude Sonnet 5 / Context 1M · Output 128K / Web Search toggle ON<br>
-    <strong>✓ Effort 레벨</strong> — Low → Medium → <strong>High(추천)</strong> → Xhigh → Max<br>
-    <strong>✓ Cowork 모델</strong> — Opus 4.8 기본, Opus 5 업그레이드 가능<br>
-    <strong>✓ Pro 포함</strong> — Web Search · Memory · Adaptive Thinking · Effort · Artifacts · Cowork · Research<br>
-    <em style="color:#27ae60;font-weight:500">→ 모든 기능이 이미 Pro에 포함되어 있습니다.</em>
+    <div style="font-weight:700;font-size:17px;color:var(--text);margin-bottom:4px">⚙️ 어떤 설정으로 쓸까</div>
+    <div style="font-size:13px;color:var(--text-3);margin-bottom:16px">정확도를 높이고 잘못된 정보를 걸러내기 위한 기준 · 2026년 9월 확인</div>
+
+    <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:18px;white-space:normal">
+      <thead><tr style="background:var(--accent);color:#fff">
+        <th style="padding:11px 12px;text-align:left;font-weight:600;cursor:default">하는 일</th>
+        <th style="padding:11px 12px;text-align:left;font-weight:600;cursor:default;width:130px">모델</th>
+        <th style="padding:11px 12px;text-align:left;font-weight:600;cursor:default;width:90px">노력</th>
+        <th style="padding:11px 12px;text-align:left;font-weight:600;cursor:default;width:110px">웹 검색</th>
+      </tr></thead>
+      <tbody>
+        <tr style="background:var(--surface)">
+          <td style="padding:12px;border-bottom:1px solid var(--border)"><strong>일상 정보 · 비교분석</strong>
+            <div style="font-size:12px;color:var(--text-3);margin-top:3px">가전·보험 비교, 여행 계획, 뉴스 확인</div></td>
+          <td style="padding:12px;border-bottom:1px solid var(--border)"><strong>Sonnet 5</strong></td>
+          <td style="padding:12px;border-bottom:1px solid var(--border)"><strong>High</strong></td>
+          <td style="padding:12px;border-bottom:1px solid var(--border)"><span class="tagG">반드시 ON</span></td>
+        </tr>
+        <tr style="background:var(--surface-2)">
+          <td style="padding:12px"><strong>업무 검색 · 웹페이지 제작</strong>
+            <div style="font-size:12px;color:var(--text-3);margin-top:3px">KS 규격 확인, 엑셀 분석, 코드 작성·수정</div></td>
+          <td style="padding:12px"><strong>Opus 5</strong></td>
+          <td style="padding:12px"><strong>High</strong></td>
+          <td style="padding:12px"><span class="tagY">필요할 때</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:18px">
+      <div style="background:var(--err-soft);border-left:4px solid var(--err);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.7">
+        <strong style="color:#8f2820">❌ Max는 쓰지 마세요</strong><br>
+        <span style="color:var(--text-2)">코딩에서 요청하지 않은 부분까지 고쳐 결과가 오히려 나빠집니다.</span>
+      </div>
+      <div style="background:var(--warn-soft);border-left:4px solid #e0a020;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.7">
+        <strong style="color:#6b4400">🔺 Extra는 이럴 때만</strong><br>
+        <span style="color:var(--text-2)">원인을 못 찾는 버그에 한 번. 나아지지 않으면 바로 High로.</span>
+      </div>
+      <div style="background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.7">
+        <strong style="color:#0f5f3a">💡 한도 아끼려면</strong><br>
+        <span style="color:var(--text-2)">단순 확인은 Sonnet 5 + Medium. Opus는 어려운 일에만.</span>
+      </div>
+    </div>
+
+    <div style="font-weight:700;font-size:15px;color:var(--text);margin-bottom:10px">잘못된 정보를 막는 3가지</div>
+    <div style="font-size:14px;line-height:1.9;color:var(--text-2)">
+      <strong style="color:var(--accent-dark)">1.</strong> 질문 끝에 붙이기 — <em>"모르면 모른다고 말하고, 추측으로 채우지 마."</em><br>
+      <strong style="color:var(--accent-dark)">2.</strong> 질문 끝에 붙이기 — <em>"수치마다 출처 URL을 붙이고, 없으면 '출처 없음'이라고 써."</em><br>
+      <strong style="color:var(--accent-dark)">3.</strong> <strong>KS 규격·안전 수치는 반드시 원문을 직접 확인</strong>하세요. 답변만 믿고 도면·시방서에 넣지 마십시오.
+    </div>
+
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--text-3);line-height:1.8">
+      <strong style="color:var(--text-2)">알아둘 점</strong> — Opus 5는 Opus 4.8보다 정확하지만 <strong>확신에 찬 오답은 오히려 조금 더 많습니다.</strong>
+      가장 강한 모델이 가장 안전한 모델은 아닙니다.<br>
+      Fable 5.1은 Pro 요금제에 포함되지 않아 별도 과금됩니다. 쓰지 마세요.
+    </div>
   </div>
   <div class="toggle-buttons">
     <button class="toggle-btn active" onclick="filterWorkflows('all',this)">모두 보기</button>
@@ -295,7 +346,7 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="workflow-card search show">
       <div class="card-header"><div class="card-icon">📋</div><div class="card-title">1. 협력업체 공급 현황 검증</div></div>
       <div class="method-badge">검색 모델 + 웹</div>
-      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 필수</span> (실시간 거래처 정보)<br>• Effort: <span class="tagG">High 권장</span> (정확성 우선)</div>
+      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 필수</span> (실시간 거래처 정보)<br>• Effort: <span class="tagG">High</span> (기본값)</div>
       <div class="card-description">협력업체의 최신 공급능력·처리량·단가를 실시간으로 검색·검증</div>
       <div class="workflow-step"><strong>용도:</strong> ERP 입력 전 거래처 신뢰도 체크, 시장 단가 비교</div>
       <div class="workflow-step"><strong>명령어 예시:</strong> "협력업체 [회사명] 2026년 최신 처리능력과 납기일 검색"</div>
@@ -305,7 +356,7 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="workflow-card search show">
       <div class="card-header"><div class="card-icon">📊</div><div class="card-title">2. 철골 규격/기술기준 조회</div></div>
       <div class="method-badge">검색 모델</div>
-      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 권장</span> (최신 KS 기준)<br>• Effort: <span class="tagY">Medium 충분</span> (규격 변경 빈도 낮음)<br>• 대안: 규격 PDF 업로드 시 웹검색 불필요</div>
+      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 권장</span> (최신 KS 기준)<br>• Effort: <span class="tagY">Medium</span> (규격은 잘 안 바뀜)<br>• 대안: 규격 PDF 업로드 시 웹검색 불필요</div>
       <div class="card-description">KS·건축법·안전기준을 조회하여 CP(제작도) 검토 시 참고</div>
       <div class="workflow-step"><strong>명령어 예시:</strong> "KS D 3503 SS275 인장강도 기준 검색"</div>
       <div class="efficiency">✓ 10분 → 1분</div>
@@ -314,7 +365,7 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="workflow-card search show">
       <div class="card-header"><div class="card-icon">🏗️</div><div class="card-title">3. 자재 시세·현장 소식 모니터링</div></div>
       <div class="method-badge">검색 모델</div>
-      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 권장</span> (변동성 높음)<br>• Effort: <span class="tagB">Medium 가능</span> (주기 모니터링)</div>
+      <div class="model-box s"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Sonnet 5<br>• Web Search: <span class="tagG">ON 권장</span> (변동성 높음)<br>• Effort: <span class="tagB">Medium</span> (주기 모니터링)</div>
       <div class="card-description">원청 공지, 협력업체 이슈, 강재 단가 변동을 주 1회 수집</div>
       <div class="workflow-step"><strong>명령어 예시:</strong> "2026년 8월 국내 형강 시세와 철골 가공비 단가 추이 검색"</div>
       <div class="efficiency">✓ 주 1시간 → 주 10분</div>
@@ -323,7 +374,7 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="workflow-card cowork show">
       <div class="card-header"><div class="card-icon">📁</div><div class="card-title">4. 납기 현황 Excel 자동 정리</div></div>
       <div class="method-badge cowork">Cowork 자동화</div>
-      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Opus 4.8 / Opus 5<br>• Adaptive Thinking ON · 멀티스텝 병렬 처리</div>
+      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: <strong>Opus 5</strong> · Effort <strong>High</strong><br>• Adaptive Thinking ON · 멀티스텝 병렬 처리</div>
       <div class="card-description">협력업체 진도율을 수집하여 Master Excel 자동 작성</div>
       <div class="workflow-step"><strong>스케줄:</strong> 매일 오전 7시 (기기 꺼져 있어도 실행)</div>
       <div class="efficiency">✓ 매일 30분 → 0분</div>
@@ -332,7 +383,7 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="workflow-card cowork show">
       <div class="card-header"><div class="card-icon">📊</div><div class="card-title">5. 월 공정 레포트 자동 생성</div></div>
       <div class="method-badge cowork">Cowork 자동화</div>
-      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Opus 4.8 / Opus 5<br>• PowerPoint 자동 생성</div>
+      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: <strong>Opus 5</strong> · Effort <strong>High</strong><br>• PowerPoint 자동 생성</div>
       <div class="card-description">ERP 월별 실적 → 분석 → 레포트 자동 작성</div>
       <div class="workflow-step"><strong>스케줄:</strong> 매월 말일 오후 6시</div>
       <div class="efficiency">✓ 매월 2시간 → 15분(검토만)</div>
@@ -341,7 +392,7 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="workflow-card cowork show">
       <div class="card-header"><div class="card-icon">📮</div><div class="card-title">6. 거래처 협의록 자동 작성</div></div>
       <div class="method-badge cowork">Cowork 자동화</div>
-      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Opus 4.8 / Opus 5<br>• 음성 처리 + Word 문서 생성</div>
+      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: <strong>Opus 5</strong> · Effort <strong>High</strong><br>• 음성 처리 + Word 문서 생성</div>
       <div class="card-description">미팅 녹음 파일 업로드 → 협의록 자동 작성</div>
       <div class="workflow-step"><strong>트리거:</strong> 미팅 후 음성 파일 드래그앤드롭</div>
       <div class="efficiency">✓ 미팅당 20분 → 3분</div>
@@ -350,7 +401,7 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="workflow-card cowork show">
       <div class="card-header"><div class="card-icon">🔄</div><div class="card-title">7. 공정 일정표 자동 업데이트</div></div>
       <div class="method-badge cowork">Cowork 자동화</div>
-      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: Opus 4.8 / Opus 5<br>• 캘린더 동기화 + 데이터 검증</div>
+      <div class="model-box c"><strong>📌 모델 &amp; 확장</strong><br>• 모델: <strong>Opus 5</strong> · Effort <strong>High</strong><br>• 캘린더 동기화 + 데이터 검증</div>
       <div class="card-description">협력업체 주간 진도 리포트 → Master 스케줄 자동 갱신</div>
       <div class="workflow-step"><strong>조건:</strong> 공정 지연 감지 시 자동 경고</div>
       <div class="efficiency">✓ 주 30분 → 주 2분</div>
@@ -376,7 +427,7 @@ footer{background:var(--surface);border:1px solid var(--border);padding:20px;bor
     <div class="workflow-card webpage show">
       <div class="card-header"><div class="card-icon">⚠️</div><div class="card-title">10. 위험 신호 조기 경보</div></div>
       <div class="method-badge">웹페이지 + Cowork</div>
-      <div class="model-box h"><strong>📌 모델 &amp; 확장</strong><br>• Opus 4.8 (수집) + 웹페이지 (분석)</div>
+      <div class="model-box h"><strong>📌 모델 &amp; 확장</strong><br>• <strong>Opus 5</strong> (수집) + 웹페이지 (분석)</div>
       <div class="card-description">납기 지연·단가 급등·협력업체 이슈를 플래그로 표시</div>
       <div class="efficiency">✓ 모니터링 자동화</div>
     </div>
@@ -417,7 +468,10 @@ function filterWorkflows(cat,btn){
 const LOC={}, CHK={};
 const DISP_ROWS=6, DISP_R0=14;   /* 배차신청서 양식 적재내용: 14~19행 6줄 */
 const DUNIT={}, DBOOK={}, DINV={}, DISP_N={};
-const SHIP={}, SARM={};   /* 출하 현황 — 초기화 시점에 쓰이므로 반드시 여기서 선언 */
+const SHIP={}, SARM={};   /* 출하 현황 */
+/* 저장 키 — buildPage 초기화에서 즉시 쓰이므로 반드시 최상단에 둔다 (조항38) */
+function LKEY(k){return 'hanmaek_loc_'+k;}
+function SKEY(k){return 'hanmaek_ship_'+k;}
 let DISP_FALLBACK=null;
 function dv(k,id){const e=document.getElementById(id+'-'+k);return e?e.value.trim():'';}
 function dset(k,id,v){const e=document.getElementById(id+'-'+k);if(e)e.value=v;}
@@ -454,6 +508,74 @@ function toggleStatEtc(key){
   const inp=document.getElementById('lStatEtc-'+key);
   inp.style.display=(sel.value==='__etc')?'block':'none';
   if(sel.value!=='__etc')inp.value='';
+}
+
+
+/* ================= 저장소 =================
+   localStorage 는 5MB 한도를 평면도 이미지와 나눠 써서 위치 기록이 저장되지 않는
+   문제가 있었다. 용량이 훨씬 큰 IndexedDB 로 옮기고, 기존 데이터는 자동 이관한다. */
+let DBP=null, DBOK=false;
+const SAVED={};                 /* 마지막 저장 시각 표시용 */
+
+function dbOpen(){
+  if(DBP)return DBP;
+  DBP=new Promise(res=>{
+    let done=false;
+    const fin=v=>{if(done)return;done=true;DBOK=!!v;if(!v)DBP=null;/* 실패는 캐시하지 않고 다음에 다시 시도 */res(v);};
+    try{
+      if(typeof indexedDB==='undefined'||!indexedDB)return fin(null);
+      const rq=indexedDB.open('hanmaek',1);
+      rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');};
+      rq.onsuccess=()=>fin(rq.result);
+      rq.onerror=()=>fin(null);
+      rq.onblocked=()=>fin(null);
+      setTimeout(()=>fin(null),4000);          /* 응답이 없으면 대체 저장으로 넘어간다 */
+    }catch(e){fin(null);}
+  });
+  return DBP;
+}
+/* IndexedDB 를 못 쓰는 환경(시크릿 모드·정책 차단)에서는 localStorage 로 넘어간다 */
+function lsGet(k){try{const s=localStorage.getItem(k);return s?JSON.parse(s):null;}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+async function dbGet(k){
+  const d=await dbOpen();
+  if(!d)return null;
+  return new Promise(res=>{
+    try{const r=d.transaction('kv','readonly').objectStore('kv').get(k);
+      r.onsuccess=()=>res(r.result===undefined?null:r.result);r.onerror=()=>res(null);}
+    catch(e){res(null);}
+  });
+}
+async function dbSet(k,v){
+  const d=await dbOpen();
+  if(!d)return false;
+  return new Promise(res=>{
+    try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);
+      t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false);}
+    catch(e){res(false);}
+  });
+}
+function stampNow(){const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
+
+/* 저장 상태를 항상 눈에 보이게 */
+function saveBadge(key,which,ok,where){
+  SAVED[key]=SAVED[key]||{};
+  SAVED[key][which]={ok:ok,at:stampNow(),where:where};
+  const el=document.getElementById('saveState-'+key);
+  if(!el)return;
+  const n=(LOC[key]||[]).length, s=SAVED[key].loc;
+  if(!s){el.innerHTML='💾 기록 '+n+'건';return;}
+  if(s.ok){
+    el.style.background='var(--ok-soft)';el.style.borderLeftColor='var(--ok)';
+    el.innerHTML='💾 <strong>자동 저장됨</strong> · 기록 '+n+'건 · 마지막 저장 '+s.at
+      +' <span style="color:var(--text-3)">— 이 브라우저에 보관되어 새로고침·재접속해도 남습니다'
+      +(s.where==='ls'?' (보조 저장소 사용 중)':'')+'</span>';
+  }else{
+    el.style.background='var(--err-soft)';el.style.borderLeftColor='var(--err)';
+    el.innerHTML='⚠️ <strong style="color:var(--err)">저장 실패</strong> — 기록 '+n+'건이 아직 파일로 보관되지 않았습니다.'
+      +'<br>브라우저가 저장을 막고 있습니다(시크릿 모드 등). <strong>「🧳 전체 백업 받기」</strong>를 눌러 파일로 남겨 주세요.';
+  }
 }
 
 /* ================= 공통 유틸 ================= */
@@ -579,12 +701,17 @@ function buildPage(key){
       <input type="date" id="lTo-${key}" style="padding:12px;border:2px solid #dfe3f0;border-radius:8px">
     </div>
     <div class="summary" id="lSum-${key}"></div>
+    <div id="saveState-${key}" style="font-size:13px;color:var(--text-2);background:var(--ok-soft);
+      border-left:4px solid var(--ok);border-radius:8px;padding:11px 14px;margin-bottom:12px">💾 불러오는 중...</div>
     <div class="btns">
       <button class="btn btn-green" onclick="locExport('${key}')">⬇️ 위치 기록 엑셀 다운로드</button>
-      <button class="btn btn-blue" onclick="locRestoreBtn('${key}')">📂 백업 파일 불러오기</button>
+      <button class="btn btn-blue" onclick="locRestoreBtn('${key}')">📂 엑셀에서 불러오기</button>
       <button class="btn btn-gray" onclick="locUndo('${key}')">↩︎ 마지막 기록 취소</button>
       <button class="btn btn-gray" onclick="locClear('${key}')">🗑️ 전체 삭제</button>
       <input type="file" id="lFile-${key}" accept=".xlsx,.xls,.csv" style="display:none">
+      <button class="btn btn-gray" onclick="allBackup('${key}')">🧳 전체 백업 받기</button>
+      <button class="btn btn-gray" onclick="document.getElementById('bkFile-${key}').click()">📥 전체 백업 복원</button>
+      <input type="file" id="bkFile-${key}" accept=".json" style="display:none">
     </div>
     <div class="table-wrap"><table id="lTbl-${key}"><thead></thead><tbody></tbody></table></div>
   </div>
@@ -681,9 +808,12 @@ function buildPage(key){
       <button class="btn btn-gray" onclick="planRename('${key}')">이름 저장</button>
       <button class="btn btn-gray" onclick="planDel('${key}')">🗑️ 삭제</button>
     </div>
+    <div id="planStore-${key}" style="font-size:13px;color:var(--text-2);background:var(--surface-2);
+      border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;
+      padding:11px 14px;margin-bottom:12px">💾 저장 공간 확인 중...</div>
     <div class="drop" id="pdrop-${key}" style="padding:18px">
       <div class="big">🖼️ 평면도 이미지 추가</div>
-      <div class="small">PNG · JPG &nbsp;|&nbsp; 올릴 때마다 새 도면으로 등록됩니다</div>
+      <div class="small">PNG · JPG &nbsp;|&nbsp; 이번 접속 동안만 쓰입니다 (저장되지 않음)</div>
       <input type="file" id="pfile-${key}" accept="image/*" style="display:none">
     </div>
     <div class="file-info" id="pinfo-${key}"></div>
@@ -740,6 +870,9 @@ function buildPage(key){
       <label class="chk"><input type="radio" name="vm-${key}" value="one" checked onchange="shipMode('${key}','one')"> 한 장 보기</label>
       <label class="chk"><input type="radio" name="vm-${key}" value="all" onchange="shipMode('${key}','all')"> 여러 장 한눈에 보기</label>
     </div>
+    <div id="shipSaveState-${key}" class="noprint" style="font-size:13px;color:var(--text-2);
+      background:var(--surface-2);border-left:4px solid var(--accent);border-radius:8px;
+      padding:10px 14px;margin-bottom:12px">💾 불러오는 중...</div>
     <div class="summary" id="sSum-${key}"></div>
     <div id="sLegend-${key}" style="font-size:13px;margin-bottom:12px"></div>
     <div id="planWrap-${key}" style="position:relative;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface-2)">
@@ -786,6 +919,8 @@ function buildPage(key){
   });
   document.getElementById('lFile-'+key).onchange=e=>{if(e.target.files[0])locRestore(key,e.target.files[0])};
   LOC[key]=locLoad(key);
+  locBoot(key);
+  document.getElementById('bkFile-'+key).onchange=e=>{if(e.target.files[0])allRestore(key,e.target.files[0])};
 
   /* 배차신청서 */
   buildDispRows(key);
@@ -808,6 +943,7 @@ function buildPage(key){
 
   /* 출하 현황 */
   SHIP[key]=shipLoad(key);
+  shipBoot(key);
   const pd=document.getElementById('pdrop-'+key), pf=document.getElementById('pfile-'+key);
   pd.onclick=()=>pf.click();
   pd.ondragover=e=>{e.preventDefault();pd.classList.add('over')};
@@ -1202,7 +1338,7 @@ function exportOrder(key){
 }
 
 /* ================= 📍 현장 위치 기록 (작업일보 Check list 기준) ================= */
-const LKEY=k=>'hanmaek_loc_'+k;
+
 
 /* ---- 작업일보 읽기 ----
    Check list 시트는 3행=공정 그룹명(병합), 4행=날짜/수량/중량, 5행부터 데이터 구조이므로
@@ -1343,13 +1479,21 @@ function drawMap(key){
   document.getElementById('cmap-'+key).style.display='block';
 }
 
-function locLoad(key){
-  try{const s=localStorage.getItem(LKEY(key));return s?JSON.parse(s):[];}
-  catch(e){return [];}
+function locLoad(key){                       /* 즉시 빈 배열, 실제 적재는 비동기 */
+  return [];
+}
+async function locBoot(key){
+  let v=await dbGet(LKEY(key));
+  if(v===null)v=lsGet(LKEY(key));            /* 예전 저장분·대체 저장분 회수 */
+  LOC[key]=Array.isArray(v)?v:[];
+  if(LOC[key].length)await dbSet(LKEY(key),LOC[key]);   /* 이관 */
+  saveBadge(key,'loc',true,DBOK?'db':'ls');
+  locRender(key);
 }
 function locSave(key){
-  try{localStorage.setItem(LKEY(key),JSON.stringify(LOC[key]));return true;}
-  catch(e){console.warn('브라우저 저장 실패',e);return false;}
+  const ls=lsSet(LKEY(key),LOC[key]);        /* 위치 기록은 작으므로 항상 이중 보관 */
+  dbSet(LKEY(key),LOC[key]).then(ok=>saveBadge(key,'loc',ok||ls,ok?'db':(ls?'ls':'')));
+  return true;
 }
 
 /* 조립번호 조회 — 체크리스트 1순위, 없으면 BOM 보충 */
@@ -1480,7 +1624,7 @@ function locAdd(key){
   locRender(key);
 }
 
-const LCOLS=['날짜','위치','상태','세부위치','조립번호','품명','규격','길이','재질','수량','단중','중량','구간','진행현황'];
+const LCOLS=['날짜','위치','상태','세부위치','조립번호','품명','규격','길이','재질','수량','단중','중량','구간','진행현황','비고'];
 
 function locRender(key){
   const all=LOC[key]||[];
@@ -1522,15 +1666,80 @@ function locRender(key){
     tb.innerHTML='<tr><td class="empty">'+(all.length?'조건에 맞는 기록이 없습니다.':'아직 기록이 없습니다. 위에서 조립번호를 입력해 추가하세요.')+'</td></tr>';
     return;
   }
-  th.innerHTML='<tr>'+LCOLS.map(c=>'<th>'+c+'</th>').join('')+'<th>삭제</th></tr>';
+  const EDIT=['날짜','위치','상태','세부위치','수량','비고'];   /* 표에서 바로 고칠 수 있는 칸 */
+  th.innerHTML='<tr>'+LCOLS.map(c=>'<th>'+c+(EDIT.includes(c)?' ✎':'')+'</th>').join('')+'<th>삭제</th></tr>';
   tb.innerHTML=rows.slice(0,600).map(r=>'<tr>'+LCOLS.map(c=>{
     const v=r[c]??'';
     const isNum=['수량','단중','중량','길이'].includes(c);
     const warn=(c==='조립번호'&&!r.규격&&!r.단중);
-    if(c==='상태'&&v)return '<td><span class="badge '+statClass(v)+'">'+v+'</span></td>';
+    if(EDIT.includes(c)){
+      const cls=(c==='수량'?'num ':'')+'ed';
+      return '<td class="'+cls+'" contenteditable="true" data-id="'+r.id+'" data-f="'+c+'"'
+        +' onblur="locEdit(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}">'
+        +(c==='상태'&&v?v:v)+'</td>';
+    }
     return '<td class="'+(isNum?'num ':'')+(c==='조립번호'?'mark':'')+'"'+(warn?' style="color:var(--err)"':'')+'>'+v+'</td>';
   }).join('')+'<td><span onclick="locDel(\''+key+'\',\''+r.id+'\')" style="cursor:pointer;color:var(--err)">✕</span></td></tr>').join('')
   +(rows.length>600?'<tr><td colspan="'+(LCOLS.length+1)+'" class="empty">화면에는 600건까지만 표시됩니다. 전체는 엑셀로 확인하세요.</td></tr>':'');
+}
+
+/* 표 안에서 값을 고치면 바로 저장한다 */
+function locEdit(td){
+  const key=td.closest('.subpage').id.replace(/^sub-(.+)-loc$/,'$1');
+  const id=td.dataset.id, f=td.dataset.f;
+  const rec=(LOC[key]||[]).find(r=>String(r.id)===String(id));
+  if(!rec)return;
+  let v=td.textContent.trim();
+  if(f==='수량'){
+    const q=num(v)||0;
+    if(q<=0){td.textContent=rec.수량;return;}
+    rec.수량=q;
+    rec.중량=r1((rec.단중||0)*q);
+  }else if(f==='상태'){
+    if(v&&!STATUS_ALL.includes(v)){
+      alert('「'+v+'」 는 정해진 상태 목록에 없습니다.\n목록: '+STATUS_ALL.join(', '));
+      td.textContent=rec.상태||'';return;
+    }
+    rec.상태=v;
+  }else if(f==='날짜'){
+    if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v)){
+      alert('날짜는 2026-08-29 형식으로 적어 주세요.');
+      td.textContent=rec.날짜||'';return;
+    }
+    rec.날짜=v;
+  }else rec[f]=v;
+  locSave(key);locRender(key);
+}
+
+/* 위치 기록 + 출하 현황을 파일 하나로 백업 / 복원 */
+function allBackup(key){
+  const data={ver:1,at:new Date().toISOString(),project:PROJECTS[key].title,
+              loc:LOC[key]||[],ship:{list:(SHIP[key]&&SHIP[key].list)||[]}};   /* 도면은 백업 대상 아님 */
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;
+  a.download=PROJECTS[key].title.replace(/\s/g,'')+'_전체백업_'+stamp()+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function allRestore(key,file){
+  const msg=document.getElementById('lMsg-'+key);
+  msg.style.display='block';msg.className='file-info';
+  const fr=new FileReader();
+  fr.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(!d||!d.ver)throw new Error('백업 파일 형식이 아닙니다.');
+      if(!confirm('현재 데이터를 백업본으로 바꿉니다.\n\n백업 시각: '+(d.at||'?')
+        +'\n위치 기록 '+((d.loc||[]).length)+'건'
+        +'\n\n계속할까요?'))return;
+      LOC[key]=d.loc||[];
+      if(d.ship){SHIP[key].list=d.ship.list||[];shipSave(key);planRefresh(key);shipRender(key);}
+      locSave(key);locRender(key);
+      msg.innerHTML='✅ 백업을 복원했습니다. 위치 기록 '+LOC[key].length+'건'
+        +(d.ship?(' · 출하 목록 '+((d.ship.list||[]).length)+'건'):'');
+    }catch(e){msg.className='file-info err';msg.innerHTML='❌ 복원 실패: '+e.message;}
+  };
+  fr.readAsText(file);
 }
 
 function locDel(key,id){LOC[key]=LOC[key].filter(r=>r.id!==id);locSave(key);locRender(key);}
@@ -1693,18 +1902,33 @@ function dxfScan(txt){
 
 
 /* ================= 🗺️ 출하 현황 (도면 여러 장 + DXF 자동 배치) ================= */
-const SKEY=k=>'hanmaek_ship_'+k;
 const SVIEW={};   /* 도면 보기 방식: one | all */
 const SCOLOR={'출하완료':'#137a4a','상차중':'#a86a00','출하예정':'#2b5cab','보류':'#b5342a'};
 
-function shipLoad(key){
-  try{const s=localStorage.getItem(SKEY(key));const o=s?JSON.parse(s):null;
-    return o&&o.plans?o:{plans:[],cur:0,list:(o&&o.list)||[]};}
-  catch(e){return {plans:[],cur:0,list:[]};}
+function shipLoad(key){return {plans:[],cur:0,list:[]};}
+
+/* 도면(이미지·통심·DXF 좌표)은 저장하지 않는다. 출하 목록만 보관한다. */
+async function shipBoot(key){
+  let v=await dbGet(SKEY(key));
+  if(v===null)v=lsGet(SKEY(key));
+  SHIP[key]={plans:[],cur:0,list:(v&&v.list)||[]};
+  /* 예전 버전에서 저장해 둔 도면 이미지를 정리한다 */
+  if(v&&v.plans&&v.plans.length){
+    await dbSet(SKEY(key),{list:SHIP[key].list});
+    try{localStorage.removeItem(SKEY(key));}catch(e){}
+  }
+  planRefresh(key);shipRender(key);
 }
 function shipSave(key){
-  try{localStorage.setItem(SKEY(key),JSON.stringify(SHIP[key]));return true;}
-  catch(e){console.warn('저장 실패',e);return false;}
+  const keep={list:SHIP[key].list||[]};      /* plans 는 제외 */
+  lsSet(SKEY(key),keep);
+  dbSet(SKEY(key),keep).then(ok=>{
+    const el=document.getElementById('shipSaveState-'+key);
+    if(el)el.innerHTML=(ok?'💾 출하 목록 저장됨 · ':'⚠️ 출하 목록 저장 실패 · ')
+      +(SHIP[key].list||[]).length+'건 · '+stampNow()
+      +' <span style="color:var(--text-3)">— 도면은 저장하지 않습니다. 접속할 때마다 다시 올려 주세요.</span>';
+  });
+  return true;
 }
 function planCur(key){
   const S=SHIP[key];
@@ -1715,13 +1939,38 @@ function planCur(key){
 function planRefresh(key){
   const S=SHIP[key], sel=document.getElementById('planSel-'+key);
   sel.innerHTML=S.plans.length
-    ? S.plans.map((p,i)=>'<option value="'+i+'"'+(i===S.cur?' selected':'')+'>'+(i+1)+'. '+p.name+'</option>').join('')
+    ? S.plans.map((p,i)=>'<option value="'+i+'"'+(i===S.cur?' selected':'')+'>'+(i+1)+'. '+p.name
+        +'  ('+(((p.img||'').length*0.75)/1048576).toFixed(1)+'MB'
+        +(Object.keys(p.marks||{}).length?(' · 부재 '+Object.keys(p.marks).length+'종'):'')+')</option>').join('')
     : '<option>— 등록된 도면 없음 —</option>';
   const c=planCur(key);
   document.getElementById('planName-'+key).value=c?c.name:'';
   document.getElementById('calBox-'+key).style.display=(c&&c.marks&&Object.keys(c.marks).length)?'block':'none';
-  calRefresh(key);
+  calRefresh(key);planStoreInfo(key);
 }
+/* 저장 공간 표시 — 도면 이미지가 용량의 대부분을 차지한다 */
+function planStoreInfo(key){
+  const el=document.getElementById('planStore-'+key);
+  if(!el)return;
+  const ps=(SHIP[key]&&SHIP[key].plans)||[];
+  const marks=ps.reduce((s,p)=>s+Object.keys(p.marks||{}).length,0);
+  el.style.background='var(--warn-soft)';el.style.borderLeftColor='#e0a020';
+  el.innerHTML=ps.length
+    ? '📄 이번 접속에 올린 도면 <strong>'+ps.length+'장</strong>'
+      +(marks?(' · DXF 부재좌표 '+marks+'개'):'')
+      +'<br><span style="color:var(--text-3)"><strong>도면은 저장되지 않습니다.</strong> 새로고침하거나 브라우저를 닫으면 사라지니, 쓰실 때마다 다시 올려 주세요.</span>'
+      +' <button class="btn btn-gray" style="padding:5px 12px;font-size:12px;margin-left:6px" onclick="planDelAll(\''+key+'\')">🗑️ 모두 비우기</button>'
+    : '📄 <strong>도면은 저장되지 않습니다.</strong> 쓰실 때마다 평면도 이미지를 올려 주세요. (출하 목록과 위치 기록은 자동 저장됩니다)';
+}
+function planDelAll(key){
+  const ps=(SHIP[key]&&SHIP[key].plans)||[];
+  if(!ps.length)return alert('지울 도면이 없습니다.');
+  if(!confirm('화면에서 도면 '+ps.length+'장을 비웁니다.\n출하 목록과 위치 기록은 그대로 남습니다.\n\n계속할까요?'))return;
+  SHIP[key].plans=[];SHIP[key].cur=0;
+  shipSave(key);planRefresh(key);shipRender(key);
+  alert('도면을 비웠습니다.');
+}
+
 function planPick(key){SHIP[key].cur=+document.getElementById('planSel-'+key).value;shipSave(key);planRefresh(key);shipRender(key);}
 function planRename(key){const c=planCur(key);if(!c)return;
   const v=document.getElementById('planName-'+key).value.trim();
@@ -1751,9 +2000,8 @@ function shipReadPlan(key,file){
       SHIP[key].cur=SHIP[key].plans.length-1;
       const ok=shipSave(key);
       info.className=ok?'file-info':'file-info err';
-      info.innerHTML='✅ <strong>'+file.name+'</strong> 등록 ('+cv.width+'×'+cv.height+', '+Math.round(url.length/1024)+' KB)'
-        +'<br>현재 도면 '+SHIP[key].plans.length+'장'
-        +(ok?'':'<br>⚠️ 브라우저 저장 실패 — 도면 수를 줄이거나 더 작은 이미지로 올려 주세요.');
+      info.innerHTML='✅ <strong>'+file.name+'</strong> 등록 ('+cv.width+'×'+cv.height+')'
+        +'<br>현재 도면 '+SHIP[key].plans.length+'장 — 이번 접속 동안만 유지됩니다.';
       planRefresh(key);shipRender(key);
     };
     im.onerror=()=>{info.className='file-info err';info.innerHTML='❌ 이미지를 읽지 못했습니다.';};
