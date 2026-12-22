@@ -470,6 +470,15 @@ tr.cp-new td{border-top:2px solid var(--line-2)}
 .dtbl th{text-align:left;font-size:10.5px;font-weight:700;color:var(--text-3);
   letter-spacing:.06em;padding:0 9px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
 .dtbl td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+/* 목록 표는 집계표(table.stbl) 칸 안에 중첩돼 있어, 바깥 표의 가운데 정렬이
+   목록 표의 머리글·본문까지 덮어쓴다. 글자 칸은 왼쪽, 숫자 칸은 오른쪽으로 못박는다. */
+table.stbl table.dtbl th, table.dtbl th,
+table.stbl table.dtbl td, table.dtbl td{text-align:left}
+table.stbl table.dtbl th.dr,  table.dtbl th.dr,
+table.stbl table.dtbl td.dr,  table.dtbl td.dr,
+table.stbl table.dtbl td.dq,  table.dtbl td.dq{text-align:right}
+table.stbl table.dtbl td, table.dtbl td{padding:7px 9px;vertical-align:middle}
+table.stbl table.dtbl th, table.dtbl th{padding:0 9px 7px}
 .dtbl tbody tr:last-child td{border-bottom:0}
 .dtbl tr.lt td:first-child{box-shadow:inset 3px 0 0 var(--err)}
 .dtbl tr.lt .dmkc{padding-left:13px}

@@ -425,7 +425,7 @@ function sList(o,i,NM,by,base,lateN){
     +note+'</div>';
 
   return head+'<div class="table-wrap"><table class="dtbl"><thead><tr>'
-    +'<th>부재번호</th><th>수량</th><th>'+NM.slice(0,i+1).join(' \u2192 ')+'</th>'
+    +'<th>부재번호</th><th class="dr">수량</th><th>'+NM.slice(0,i+1).join(' \u2192 ')+'</th>'
     +'<th>현재 위치</th><th>완료일</th><th>대기 일수</th><th>'+SOLBL[by]+'</th><th>다음 할 일</th>'
     +'</tr></thead><tbody>'+body+'</tbody></table></div>'+foot;
 }
@@ -479,11 +479,12 @@ function sTdList(g,day,i){
   return '<div class="dhead">'+day+' 에 <strong>'+NM[i]+'</strong> 를 넘어간 부재 '
     +'<strong>'+q.toLocaleString()+'개</strong> · <strong>'+sFmtT(w/1000)+' t</strong></div>'
     +'<div class="table-wrap"><table class="dtbl"><thead><tr>'
-    +'<th>부재번호</th><th>유니트</th><th>업체</th><th>규격</th><th>길이</th><th>수량</th><th>중량</th>'
+    +'<th>부재번호</th><th>유니트</th><th>업체</th><th>규격</th>'
+    +'<th class="dr">길이</th><th class="dr">수량</th><th class="dr">중량</th>'
     +'</tr></thead><tbody>'
     +list.map(o=>'<tr><td class="dmkc">'+cut(o.mark,34)+'</td>'
       +'<td class="ds">'+cut(o.unit,16)+'</td><td class="ds">'+cut(o.maker,20)+'</td>'
-      +'<td class="ds">'+cut(o.spec,28)+'</td><td class="ds nm">'+(o.len||'')+'</td>'
+      +'<td class="ds">'+cut(o.spec,28)+'</td><td class="ds nm dr">'+(o.len||'')+'</td>'
       +'<td class="dq">'+o.q.toLocaleString()+'개</td>'
       +'<td class="dq">'+sFmtT(o.w/1000)+' t</td></tr>').join('')
     +'</tbody></table></div>';
