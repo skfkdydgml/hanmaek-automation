@@ -22,6 +22,7 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
     <button class="main-tab" onclick="showPage('dwg',this)">리뷰전 도면 비교</button>
     <button class="main-tab" onclick="showPage('bdiff',this)">BOM 리뷰전 비교</button>
     <button class="main-tab" onclick="showPage('loc',this)">부재 위치 관리</button>
+    <button class="main-tab" onclick="showPage('bc',this)">배차신청서</button>
     <button class="main-tab" onclick="showPage('cp',this)">양식 생성</button>
     <button class="main-tab" onclick="showPage('calc',this)">중량 계산기</button>
   </nav>
@@ -512,6 +513,68 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
 
 
 <!-- ==================== 6. 양식 생성 ==================== -->
+<div class="page" id="page-bc">
+  <div class="panel" id="bcForm">
+    <h2>배차신청서</h2>
+    <p class="desc">쓰시는 양식 그대로 값만 채워 내려받습니다. <strong>수식은 한 칸도 넣지 않아</strong>
+      받은 뒤 한 칸을 고쳐도 다른 칸이 따라 바뀌지 않습니다.
+      여러 장이면 한 장씩 «목록에 추가» 하신 뒤 마지막에 골라서 한 파일로 받으세요.</p>
+
+    <div class="bcgrid">
+      <label><span class="wl">신청일 <s>사용예정일시도 같은 날로</s></span><input type="date" id="bcDate"></label>
+      <label><span class="wl">수주번호</span><input id="bcNo" list="bcNoL" placeholder="26-106" autocomplete="off"><datalist id="bcNoL"></datalist></label>
+      <label><span class="wl">공사명</span><input id="bcProj" list="bcProjL" placeholder="P5 FAB ST-2" autocomplete="off"><datalist id="bcProjL"></datalist></label>
+      <label><span class="wl">차종</span><input id="bcCar" list="bcCarL" placeholder="T/R" autocomplete="off"><datalist id="bcCarL"></datalist></label>
+      <label><span class="wl">차량크기</span><input id="bcSize" list="bcSizeL" placeholder="25TON" autocomplete="off"><datalist id="bcSizeL"></datalist></label>
+      <label><span class="wl">차량대수</span><input id="bcCnt2" type="number" step="1" min="0" placeholder="1"></label>
+      <label><span class="wl">출발지</span><input id="bcFrom" list="bcFromL" placeholder="화성한맥" autocomplete="off"><datalist id="bcFromL"></datalist></label>
+      <label><span class="wl">경유지 <s>없으면 비워 두세요</s></span><input id="bcVia" placeholder="-" autocomplete="off"></label>
+      <label><span class="wl">도착지</span><input id="bcTo" list="bcToL" placeholder="하나산업" autocomplete="off"><datalist id="bcToL"></datalist></label>
+      <label><span class="wl">사용목적</span><input id="bcUse" list="bcUseL" placeholder="현장출하" autocomplete="off"><datalist id="bcUseL"></datalist></label>
+      <label><span class="wl">운송사</span><input id="bcFirm" list="bcFirmL" placeholder="삼진물류" autocomplete="off"><datalist id="bcFirmL"></datalist></label>
+      <label><span class="wl">비고</span><input id="bcRmk" placeholder="비고" autocomplete="off"></label>
+    </div>
+
+    <h3 class="sub-h">적재 내용 <small>8줄까지 · 「찾기」를 누르면 작업일보에서 골라 넣습니다</small></h3>
+    <div class="table-wrap"><table class="bcin"><thead><tr>
+      <th class="bcn">#</th><th>품명</th><th>부재명</th><th>규격</th><th>길이</th>
+      <th>수량</th><th>전체 중량(kg)</th><th>비고</th><th></th>
+    </tr></thead><tbody id="bcRows"></tbody></table></div>
+    <div class="bcfoot">
+      <span id="bcSum" class="bcsum"></span>
+      <span class="wsp"></span>
+      <button type="button" class="btn btn-green" id="bcAddBtn" onclick="bcAdd()">목록에 추가</button>
+      <button type="button" class="btn btn-gray" id="bcCancel" style="display:none" onclick="bcNew(1);bcMsg('')">고치기 취소</button>
+      <button type="button" class="btn btn-gray" onclick="bcNew(0)">새로 쓰기</button>
+    </div>
+    <div id="bcMsg" class="wmsg"></div>
+  </div>
+
+  <div class="panel">
+    <h2>작성해 둔 배차신청서</h2>
+    <p class="desc">체크해서 한 번에 받으시면 <strong>한 파일 안에 신청서별 시트</strong>로 들어갑니다.
+      시트 이름은 신청일(261222)이고, 같은 날이 여러 장이면 뒤에 번호가 붙습니다.
+      목록은 <strong>3일</strong>만 두고 저절로 지워집니다.</p>
+    <div class="wbar">
+      <span id="bcSlipCnt" class="wcnt"></span>
+      <span class="wsp"></span>
+      <button type="button" class="btn btn-green" id="bcDlBtn" onclick="bcDown()" disabled>선택한 장 엑셀로 받기</button>
+    </div>
+    <div id="bcSlips"></div>
+  </div>
+
+  <div id="bcOv" class="bcov" style="display:none"><div class="bcbox">
+    <div class="bchead">
+      <b>작업일보에서 부재 찾기</b>
+      <input id="bcQ" placeholder="부재명 일부만 적으셔도 됩니다 — 예: B001" autocomplete="off">
+      <label class="bcchk"><input type="checkbox" id="bcReady" checked> 출하 가능만</label>
+      <span id="bcCnt" class="wcnt"></span>
+      <button type="button" onclick="bcClose()">닫기</button>
+    </div>
+    <div id="bcList" class="bcbody"></div>
+  </div></div>
+</div>
+
 <div class="page" id="page-cp">
   <div class="panel">
     <h2>CP → 가공일보 체크용 양식</h2>
@@ -532,376 +595,24 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
 
 </main>
 </div>
-<textarea id="calcSrc" hidden aria-hidden="true">&lt;!doctype html&gt;
-&lt;html lang=&quot;ko&quot;&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;utf-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;&gt;
-&lt;meta name=&quot;theme-color&quot; content=&quot;#111827&quot;&gt;
-&lt;meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot;&gt;
-&lt;meta name=&quot;apple-mobile-web-app-status-bar-style&quot; content=&quot;black-translucent&quot;&gt;
-&lt;meta name=&quot;apple-mobile-web-app-title&quot; content=&quot;철골중량계산기&quot;&gt;
-&lt;meta name=&quot;description&quot; content=&quot;표준 형강, BH-Beam, 철판 중량 계산기&quot;&gt;
-&lt;title&gt;철골·철판 중량 계산기&lt;/title&gt;
-&lt;style&gt;
-:root{color-scheme:light;--bg:#f3f4f6;--card:#fff;--line:#d1d5db;--text:#111827;--muted:#6b7280;--dark:#111827;--red:#b91c1c;--green:#166534;--blue:#1d4ed8}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,&quot;Noto Sans KR&quot;,&quot;Segoe UI&quot;,sans-serif;-webkit-text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh}
-button,input,select{font:inherit}
-button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.app{max-width:780px;margin:auto;padding: max(12px,env(safe-area-inset-top)) 12px max(26px,env(safe-area-inset-bottom))}
-header{padding:7px 3px 13px}
-h1{font-size:clamp(22px,5vw,27px);line-height:1.2;margin:0 0 6px;font-weight:900;letter-spacing:-.5px}
-.subtitle{font-size:12px;color:var(--muted);line-height:1.5}
-.card{background:var(--card);border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.045)}
-.section-title{font-size:16px;font-weight:900;margin-bottom:13px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:13px}
-.tab{min-width:0;min-height:46px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:850;font-size:14px;padding:6px 3px}
-.tab.active{background:var(--dark);color:#fff;border-color:var(--dark)}
-label{display:block;font-size:13px;font-weight:800;color:#4b5563;margin:0 0 6px}
-input,select{display:block;width:100%;height:49px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:0 11px;font-size:17px;color:var(--text);min-width:0}
-input:focus,select:focus{outline:2px solid #9ca3af;outline-offset:1px}
-input[type=number]{appearance:textfield}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.field{margin-bottom:11px;min-width:0}
-.unitbox{min-height:49px;border:1px solid var(--line);border-radius:11px;display:flex;align-items:center;padding:0 12px;background:#f9fafb;font-weight:900;font-size:16px;overflow-wrap:anywhere}
-.primary{width:100%;min-height:51px;border:0;border-radius:12px;background:var(--dark);color:#fff;font-weight:900;font-size:16px;margin-top:2px}
-.secondary{min-height:43px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:800;padding:0 12px}
-.button-row{display:flex;gap:8px;align-items:center}
-.button-row&gt;*{flex:1}
-.quick-label{font-size:12px;color:var(--muted);font-weight:800;margin:1px 0 7px}
-.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.quick{min-height:37px;border:1px solid #d1d5db;border-radius:9px;background:#fff;font-size:13px;font-weight:800;padding:4px 2px}
-.quick:active{background:#e5e7eb}
-.custom-note{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 12px}
-.hidden{display:none!important}
-.status{font-size:12px;color:var(--green);background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:9px 10px;margin-top:2px;line-height:1.45}
-.result{background:var(--dark);color:#fff}
-.result-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.result-label{font-size:13px;opacity:.8}
-.result-kg{font-size:clamp(33px,8vw,40px);font-weight:900;line-height:1.15;margin-top:4px;letter-spacing:-.5px;overflow-wrap:anywhere}
-.result-ton{font-size:16px;opacity:.82;margin-top:5px}
-.result-actions{display:flex;gap:8px}
-.result-actions button{background:#293344;color:#fff;border:1px solid #4b5563;min-height:36px;border-radius:9px;padding:0 10px;font-size:12px;font-weight:800}
-.item{border:1px solid #e5e7eb;border-radius:13px;padding:12px;margin-top:9px;background:#fafafa}
-.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.item-size{font-size:15px;font-weight:900;line-height:1.4;overflow-wrap:anywhere}
-.remove{border:1px solid #fecaca;border-radius:8px;padding:5px 9px;background:#fff1f2;color:#991b1b;font-size:12px;font-weight:850;flex-shrink:0}
-.item-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
-.info{background:#fff;border-radius:9px;padding:8px;min-width:0}
-.info-l{font-size:11px;color:var(--muted);line-height:1.3}
-.info-v{font-size:13px;font-weight:900;margin-top:4px;overflow-wrap:anywhere}
-.empty{text-align:center;color:#9ca3af;padding:18px 0;font-size:14px}
-.footer-note{font-size:12px;color:var(--muted);line-height:1.6}
-.footer-note strong{color:#374151}
-@media(max-width:370px){
-  .app{padding-left:9px;padding-right:9px}
-  .card{padding:12px}
-  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tab{font-size:12px}
-  .item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;div class=&quot;app&quot;&gt;
-  &lt;header&gt;
-    &lt;h1&gt;철골·철판 중량 계산기&lt;/h1&gt;
-    &lt;div class=&quot;subtitle&quot;&gt;업로드한 단중표 기준 · 표준 형강 44개 규격 · BH-Beam · 철판&lt;br&gt;길이 기본 단위 mm · 홈 화면에서 사용 가능하도록 구성&lt;/div&gt;
-  &lt;/header&gt;
 
-  &lt;div class=&quot;card&quot;&gt;
-    &lt;div class=&quot;section-title&quot;&gt;① 계산할 자재&lt;/div&gt;
-    &lt;div class=&quot;tabs&quot; role=&quot;tablist&quot; aria-label=&quot;자재 종류&quot;&gt;
-      &lt;button id=&quot;stdTab&quot; class=&quot;tab active&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-selected=&quot;true&quot;&gt;표준 형강&lt;/button&gt;
-      &lt;button id=&quot;bhTab&quot; class=&quot;tab&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot;&gt;BH-Beam&lt;/button&gt;
-      &lt;button id=&quot;plateTab&quot; class=&quot;tab&quot; type=&quot;button&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot;&gt;철판&lt;/button&gt;
-    &lt;/div&gt;
-
-    &lt;div id=&quot;stdPanel&quot;&gt;
-      &lt;div class=&quot;field&quot;&gt;
-        &lt;label for=&quot;stdSearch&quot;&gt;규격 검색 (선택 사항)&lt;/label&gt;
-        &lt;input id=&quot;stdSearch&quot; type=&quot;search&quot; placeholder=&quot;예: H700, H428, L50&quot; autocomplete=&quot;off&quot;&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;field&quot;&gt;
-        &lt;label for=&quot;stdSize&quot;&gt;표준 규격&lt;/label&gt;
-        &lt;select id=&quot;stdSize&quot;&gt;&lt;/select&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;status&quot; id=&quot;stdWeight&quot;&gt;단중: - kg/m&lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;div id=&quot;bhPanel&quot; class=&quot;hidden&quot;&gt;
-      &lt;div class=&quot;custom-note&quot;&gt;BH-Beam 치수를 직접 입력합니다. 단위는 mm입니다. 계산식: (2×B×tf + (H−2×tf)×tw) × 0.00785. 보강재·용접부 등의 실제 중량은 포함하지 않는 이론 중량입니다.&lt;/div&gt;
-      &lt;div class=&quot;grid2&quot;&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;bhH&quot;&gt;H — 높이 (mm)&lt;/label&gt;&lt;input id=&quot;bhH&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;0.1&quot; placeholder=&quot;예: 1000&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;bhB&quot;&gt;B — 플랜지 폭 (mm)&lt;/label&gt;&lt;input id=&quot;bhB&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;0.1&quot; placeholder=&quot;예: 400&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;bhTw&quot;&gt;tw — 웹 두께 (mm)&lt;/label&gt;&lt;input id=&quot;bhTw&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;0.1&quot; placeholder=&quot;예: 20&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;bhTf&quot;&gt;tf — 플랜지 두께 (mm)&lt;/label&gt;&lt;input id=&quot;bhTf&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;0.1&quot; placeholder=&quot;예: 40&quot;&gt;&lt;/div&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;grid2&quot;&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;계산 단중&lt;/label&gt;&lt;div class=&quot;unitbox&quot; id=&quot;bhWeight&quot;&gt;- kg/m&lt;/div&gt;&lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-
-    &lt;div id=&quot;platePanel&quot; class=&quot;hidden&quot;&gt;
-      &lt;div class=&quot;custom-note&quot;&gt;철판 중량 = 두께(mm) × 폭(mm) × 길이(mm) × 0.00000785. 철의 밀도 7,850 kg/m³를 기준으로 한 이론 중량입니다.&lt;/div&gt;
-      &lt;div class=&quot;field&quot;&gt;
-        &lt;label for=&quot;plateT&quot;&gt;두께 T (mm)&lt;/label&gt;
-        &lt;input id=&quot;plateT&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;0.1&quot; placeholder=&quot;예: 12&quot;&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;quick-label&quot;&gt;두께 빠른 선택 (mm)&lt;/div&gt;
-      &lt;div class=&quot;quick-grid&quot; id=&quot;plateQuick&quot;&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;3.2&quot;&gt;3.2&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;4.5&quot;&gt;4.5&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;6&quot;&gt;6&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;9&quot;&gt;9&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;12&quot;&gt;12&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;16&quot;&gt;16&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;19&quot;&gt;19&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;22&quot;&gt;22&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;25&quot;&gt;25&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;32&quot;&gt;32&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;40&quot;&gt;40&lt;/button&gt;
-        &lt;button type=&quot;button&quot; class=&quot;quick&quot; data-t=&quot;50&quot;&gt;50&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;grid2&quot;&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;plateW&quot;&gt;폭 W (mm)&lt;/label&gt;&lt;input id=&quot;plateW&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; placeholder=&quot;예: 1500&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;plateL&quot;&gt;길이 L (mm)&lt;/label&gt;&lt;input id=&quot;plateL&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; placeholder=&quot;예: 6000&quot;&gt;&lt;/div&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;grid2&quot;&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label for=&quot;plateQty&quot;&gt;수량 (장)&lt;/label&gt;&lt;input id=&quot;plateQty&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;1&quot; step=&quot;1&quot; value=&quot;1&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;field&quot;&gt;&lt;label&gt;1장 중량&lt;/label&gt;&lt;div class=&quot;unitbox&quot; id=&quot;plateWeight&quot;&gt;- kg/장&lt;/div&gt;&lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-
-  &lt;div class=&quot;card&quot; id=&quot;lengthCard&quot;&gt;
-    &lt;div class=&quot;section-title&quot;&gt;② 길이 / 수량&lt;/div&gt;
-    &lt;div class=&quot;grid2&quot;&gt;
-      &lt;div class=&quot;field&quot;&gt;
-        &lt;label for=&quot;length&quot;&gt;길이 (mm)&lt;/label&gt;
-        &lt;input id=&quot;length&quot; type=&quot;number&quot; inputmode=&quot;decimal&quot; min=&quot;0&quot; step=&quot;1&quot; placeholder=&quot;예: 7800&quot;&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;field&quot;&gt;
-        &lt;label for=&quot;qty&quot;&gt;수량 (본)&lt;/label&gt;
-        &lt;input id=&quot;qty&quot; type=&quot;number&quot; inputmode=&quot;numeric&quot; min=&quot;1&quot; step=&quot;1&quot; value=&quot;1&quot;&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-  &lt;div class=&quot;card&quot;&gt;
-    &lt;button id=&quot;add&quot; type=&quot;button&quot; class=&quot;primary&quot;&gt;계산 목록에 추가&lt;/button&gt;
-  &lt;/div&gt;
-
-  &lt;div class=&quot;card&quot;&gt;
-    &lt;div class=&quot;result-head&quot;&gt;
-      &lt;div class=&quot;section-title&quot; style=&quot;margin:0&quot;&gt;③ 계산 결과 목록&lt;/div&gt;
-      &lt;button id=&quot;clear&quot; type=&quot;button&quot; class=&quot;secondary&quot; style=&quot;min-height:36px;padding:0 10px;font-size:12px&quot;&gt;전체 삭제&lt;/button&gt;
-    &lt;/div&gt;
-    &lt;div id=&quot;list&quot;&gt;&lt;div class=&quot;empty&quot;&gt;아직 추가된 자재가 없습니다.&lt;/div&gt;&lt;/div&gt;
-  &lt;/div&gt;
-
-  &lt;div class=&quot;card result&quot;&gt;
-    &lt;div class=&quot;result-label&quot;&gt;모든 자재 합계&lt;/div&gt;
-    &lt;div class=&quot;result-kg&quot; id=&quot;totalKg&quot;&gt;0 kg&lt;/div&gt;
-    &lt;div class=&quot;result-ton&quot; id=&quot;totalTon&quot;&gt;0.000 t&lt;/div&gt;
-  &lt;/div&gt;
-
-  &lt;div class=&quot;card&quot;&gt;
-    &lt;div class=&quot;footer-note&quot;&gt;
-      &lt;strong&gt;계산 기준&lt;/strong&gt;&lt;br&gt;
-      • 표준 형강: 업로드한 단중표의 고유 규격과 kg/m를 사용합니다.&lt;br&gt;
-      • BH-Beam: 웹·플랜지 사각 단면 기준 이론 중량이며, 부착판·스티프너 등은 별도입니다.&lt;br&gt;
-      • 철판: 밀도 7,850 kg/m³ 기준 이론 중량입니다. 도금·도장 및 실측 공차는 포함하지 않습니다.&lt;br&gt;
-      • 계산 목록은 이 브라우저에 저장되어 페이지를 다시 열어도 유지됩니다.
-    &lt;/div&gt;
-  &lt;/div&gt;
-&lt;/div&gt;
-&lt;script&gt;
-(function(){
-&quot;use strict&quot;;
-const DATA = [{&quot;size&quot;:&quot;[100x50x5x7.5&quot;,&quot;kgm&quot;:9.36},{&quot;size&quot;:&quot;[150x75x6.5x10&quot;,&quot;kgm&quot;:18.6},{&quot;size&quot;:&quot;[200x90x8x13.5&quot;,&quot;kgm&quot;:30.3},{&quot;size&quot;:&quot;CT125x125x6x9&quot;,&quot;kgm&quot;:14.8},{&quot;size&quot;:&quot;CT200x200x8x13&quot;,&quot;kgm&quot;:33.0},{&quot;size&quot;:&quot;H100x100x6x8&quot;,&quot;kgm&quot;:17.2},{&quot;size&quot;:&quot;H148x100x6x9&quot;,&quot;kgm&quot;:21.1},{&quot;size&quot;:&quot;H150x150x7x10&quot;,&quot;kgm&quot;:31.5},{&quot;size&quot;:&quot;H194x150x6x9&quot;,&quot;kgm&quot;:30.6},{&quot;size&quot;:&quot;H200x100x5.5x8&quot;,&quot;kgm&quot;:21.3},{&quot;size&quot;:&quot;H200x200x8x12&quot;,&quot;kgm&quot;:49.9},{&quot;size&quot;:&quot;H244x175x7x11&quot;,&quot;kgm&quot;:44.1},{&quot;size&quot;:&quot;H250x125x6x9&quot;,&quot;kgm&quot;:29.6},{&quot;size&quot;:&quot;H250x250x9x14&quot;,&quot;kgm&quot;:72.4},{&quot;size&quot;:&quot;H294x200x8x12&quot;,&quot;kgm&quot;:56.8},{&quot;size&quot;:&quot;H300x300x10x15&quot;,&quot;kgm&quot;:94.0},{&quot;size&quot;:&quot;H300x150x6.5x9&quot;,&quot;kgm&quot;:36.7},{&quot;size&quot;:&quot;H340x250x9x14&quot;,&quot;kgm&quot;:79.7},{&quot;size&quot;:&quot;H350x175x7x11&quot;,&quot;kgm&quot;:49.6},{&quot;size&quot;:&quot;H390x300x10x16&quot;,&quot;kgm&quot;:107.0},{&quot;size&quot;:&quot;H400x200x8x13&quot;,&quot;kgm&quot;:66.0},{&quot;size&quot;:&quot;H400x400x13x21&quot;,&quot;kgm&quot;:172.0},{&quot;size&quot;:&quot;H428x407x20x35&quot;,&quot;kgm&quot;:283.0},{&quot;size&quot;:&quot;H440x300x11x18&quot;,&quot;kgm&quot;:124.0},{&quot;size&quot;:&quot;H482x300x11x18&quot;,&quot;kgm&quot;:114.0},{&quot;size&quot;:&quot;H488x300x11x18&quot;,&quot;kgm&quot;:128.0},{&quot;size&quot;:&quot;H500x200x10x16&quot;,&quot;kgm&quot;:89.6},{&quot;size&quot;:&quot;H582x300x12x17&quot;,&quot;kgm&quot;:137.0},{&quot;size&quot;:&quot;H588x300x12x20&quot;,&quot;kgm&quot;:151.0},{&quot;size&quot;:&quot;H700x300x13x24&quot;,&quot;kgm&quot;:185.0},{&quot;size&quot;:&quot;H708x302x15x28&quot;,&quot;kgm&quot;:215.0},{&quot;size&quot;:&quot;H800x300x14x26&quot;,&quot;kgm&quot;:210.0},{&quot;size&quot;:&quot;H814x303x17x33&quot;,&quot;kgm&quot;:262.0},{&quot;size&quot;:&quot;H900x300x16x28&quot;,&quot;kgm&quot;:240.0},{&quot;size&quot;:&quot;H912x302x18x34&quot;,&quot;kgm&quot;:283.0},{&quot;size&quot;:&quot;I250x125x7.5x12.5&quot;,&quot;kgm&quot;:38.3},{&quot;size&quot;:&quot;L45x45x4&quot;,&quot;kgm&quot;:2.74},{&quot;size&quot;:&quot;L50x50x4&quot;,&quot;kgm&quot;:3.06},{&quot;size&quot;:&quot;L50x50x6&quot;,&quot;kgm&quot;:4.43},{&quot;size&quot;:&quot;L65x65x6&quot;,&quot;kgm&quot;:5.91},{&quot;size&quot;:&quot;L75x75x6&quot;,&quot;kgm&quot;:6.85},{&quot;size&quot;:&quot;L90x90x7&quot;,&quot;kgm&quot;:9.59},{&quot;size&quot;:&quot;L100x100x10&quot;,&quot;kgm&quot;:14.9},{&quot;size&quot;:&quot;FB25x9&quot;,&quot;kgm&quot;:1.77}];
-const $ = id =&gt; document.getElementById(id);
-let mode = &quot;std&quot;;
-let items = [];
-try {
-  const saved = localStorage.getItem(&quot;steelPlateCalcItems_v1&quot;);
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    if (Array.isArray(parsed)) items = parsed.filter(x =&gt; x &amp;&amp; typeof x.name === &quot;string&quot; &amp;&amp; Number.isFinite(Number(x.total)));
-  }
-} catch (e) { items = []; }
-
-function fmt(n, digits=1) {
-  if (!Number.isFinite(Number(n))) return &quot;-&quot;;
-  return Number(n).toLocaleString(&quot;ko-KR&quot;,{minimumFractionDigits:digits,maximumFractionDigits:digits});
-}
-function num(id) {
-  const raw = $(id).value;
-  return raw === &quot;&quot; ? 0 : Number(raw);
-}
-function escapeHtml(s) {
-  const map = {&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;&lt;&quot;:&quot;&amp;lt;&quot;,&quot;&gt;&quot;:&quot;&amp;gt;&quot;,&#x27;&quot;&#x27;:&quot;&amp;quot;&quot;,&quot;&#x27;&quot;:&quot;&amp;#39;&quot;};
-  return String(s).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;map[c]);
-}
-function kgmFor(size) {
-  const entry = DATA.find(x=&gt;x.size===size);
-  return entry ? entry.kgm : 0;
-}
-function fillSizes(query=&quot;&quot;) {
-  const s = $(&quot;stdSize&quot;);
-  const old = s.value;
-  const q = query.trim().toLowerCase();
-  const matches = DATA.filter(x=&gt;x.size.toLowerCase().includes(q));
-  s.innerHTML = &quot;&quot;;
-  matches.forEach(x=&gt;{
-    const op = document.createElement(&quot;option&quot;);
-    op.value = x.size;
-    op.textContent = `${x.size} · ${fmt(x.kgm, x.kgm % 1 ? 2 : 1)} kg/m`;
-    s.appendChild(op);
-  });
-  if (matches.some(x=&gt;x.size===old)) s.value=old;
-  else if (matches.some(x=&gt;x.size===&quot;H100x100x6x8&quot;)) s.value=&quot;H100x100x6x8&quot;;
-  if (matches.length===0) {
-    const op=document.createElement(&quot;option&quot;); op.value=&quot;&quot;; op.textContent=&quot;검색 결과 없음&quot;;
-    s.appendChild(op);
-  }
-  updateStdWeight();
-}
-function updateStdWeight() {
-  const w = kgmFor($(&quot;stdSize&quot;).value);
-  $(&quot;stdWeight&quot;).textContent = w &gt; 0 ? `단중: ${fmt(w, w % 1 ? 2 : 1)} kg/m` : &quot;일치하는 규격이 없습니다.&quot;;
-}
-function calcBh() {
-  const H=num(&quot;bhH&quot;), B=num(&quot;bhB&quot;), tw=num(&quot;bhTw&quot;), tf=num(&quot;bhTf&quot;);
-  if (!(H&gt;0 &amp;&amp; B&gt;0 &amp;&amp; tw&gt;0 &amp;&amp; tf&gt;0) || H&lt;=2*tf || tw&gt;=B) {
-    $(&quot;bhWeight&quot;).textContent=&quot;- kg/m&quot;;
-    return 0;
-  }
-  const area = 2*B*tf + (H-2*tf)*tw;
-  const kgm = area*0.00785;
-  $(&quot;bhWeight&quot;).textContent=fmt(kgm,2)+&quot; kg/m&quot;;
-  return kgm;
-}
-function calcPlate() {
-  const T=num(&quot;plateT&quot;), W=num(&quot;plateW&quot;), L=num(&quot;plateL&quot;);
-  const kg = T&gt;0 &amp;&amp; W&gt;0 &amp;&amp; L&gt;0 ? T*W*L*0.00000785 : 0;
-  $(&quot;plateWeight&quot;).textContent=kg&gt;0 ? fmt(kg,2)+&quot; kg/장&quot; : &quot;- kg/장&quot;;
-  return kg;
-}
-function setMode(next) {
-  mode=next;
-  const pairs=[[&quot;std&quot;,&quot;stdPanel&quot;,&quot;stdTab&quot;],[&quot;bh&quot;,&quot;bhPanel&quot;,&quot;bhTab&quot;],[&quot;plate&quot;,&quot;platePanel&quot;,&quot;plateTab&quot;]];
-  pairs.forEach(([key,panel,tab])=&gt;{
-    $(panel).classList.toggle(&quot;hidden&quot;,mode!==key);
-    $(tab).classList.toggle(&quot;active&quot;,mode===key);
-    $(tab).setAttribute(&quot;aria-selected&quot;,mode===key?&quot;true&quot;:&quot;false&quot;);
-  });
-  $(&quot;lengthCard&quot;).classList.toggle(&quot;hidden&quot;,mode===&quot;plate&quot;);
-  $(&quot;add&quot;).textContent=mode===&quot;plate&quot;?&quot;철판을 목록에 추가&quot;:&quot;계산 목록에 추가&quot;;
-}
-function addItem() {
-  let item;
-  if (mode===&quot;std&quot;) {
-    const length=num(&quot;length&quot;), qty=num(&quot;qty&quot;), kgm=kgmFor($(&quot;stdSize&quot;).value), name=$(&quot;stdSize&quot;).value;
-    if (!(length&gt;0)) { alert(&quot;길이를 입력하세요. (단위: mm)&quot;); $(&quot;length&quot;).focus(); return; }
-    if (!(qty&gt;0 &amp;&amp; Number.isInteger(qty))) { alert(&quot;수량은 1 이상의 정수로 입력하세요.&quot;); $(&quot;qty&quot;).focus(); return; }
-    if (!(kgm&gt;0 &amp;&amp; name)) { alert(&quot;표준 규격을 선택하세요.&quot;); return; }
-    item={type:&quot;member&quot;,name,unitKg:kgm,length,qty,total:kgm*length/1000*qty};
-    $(&quot;length&quot;).value=&quot;&quot;; $(&quot;qty&quot;).value=&quot;1&quot;;
-  } else if (mode===&quot;bh&quot;) {
-    const length=num(&quot;length&quot;), qty=num(&quot;qty&quot;), kgm=calcBh();
-    if (!(length&gt;0)) { alert(&quot;길이를 입력하세요. (단위: mm)&quot;); $(&quot;length&quot;).focus(); return; }
-    if (!(qty&gt;0 &amp;&amp; Number.isInteger(qty))) { alert(&quot;수량은 1 이상의 정수로 입력하세요.&quot;); $(&quot;qty&quot;).focus(); return; }
-    if (!(kgm&gt;0)) { alert(&quot;BH-Beam의 H, B, tw, tf를 올바르게 입력하세요.&quot;); return; }
-    const H=num(&quot;bhH&quot;), B=num(&quot;bhB&quot;), tw=num(&quot;bhTw&quot;), tf=num(&quot;bhTf&quot;);
-    const name=`BH ${fmt(H, H%1?1:0)}×${fmt(B,B%1?1:0)}×${fmt(tw,tw%1?1:0)}×${fmt(tf,tf%1?1:0)}${add&gt;0?` +${fmt(add,2)}kg/m`:&quot;&quot;}`;
-    item={type:&quot;member&quot;,name,unitKg:kgm,length,qty,total:kgm*length/1000*qty};
-    $(&quot;length&quot;).value=&quot;&quot;; $(&quot;qty&quot;).value=&quot;1&quot;;
-  } else {
-    const T=num(&quot;plateT&quot;), W=num(&quot;plateW&quot;), L=num(&quot;plateL&quot;), qty=num(&quot;plateQty&quot;), one=calcPlate();
-    if (!(T&gt;0 &amp;&amp; W&gt;0 &amp;&amp; L&gt;0)) { alert(&quot;철판 두께, 폭, 길이를 모두 입력하세요.&quot;); return; }
-    if (!(qty&gt;0 &amp;&amp; Number.isInteger(qty))) { alert(&quot;철판 수량은 1 이상의 정수로 입력하세요.&quot;); $(&quot;plateQty&quot;).focus(); return; }
-    item={type:&quot;plate&quot;,name:`철판 T${fmt(T,T%1?1:0)}×${fmt(W,W%1?1:0)}×${fmt(L,L%1?1:0)}mm`,unitKg:one,qty,total:one*qty};
-  }
-  items.push(item);
-  saveAndRender();
-}
-function removeItem(i) { items.splice(i,1); saveAndRender(); }
-function clearItems() {
-  if(items.length===0) return;
-  if(confirm(&quot;계산 목록을 모두 삭제할까요?&quot;)) { items=[]; saveAndRender(); }
-}
-function saveAndRender() {
-  try { localStorage.setItem(&quot;steelPlateCalcItems_v1&quot;,JSON.stringify(items)); } catch(e) {}
-  render();
-}
-function render() {
-  const list=$(&quot;list&quot;);
-  let total=0;
-  if (!items.length) {
-    list.innerHTML=&#x27;&lt;div class=&quot;empty&quot;&gt;아직 추가된 자재가 없습니다.&lt;/div&gt;&#x27;;
-  } else {
-    list.innerHTML=items.map((x,i)=&gt;{
-      const subtotal=Number(x.total)||0; total+=subtotal;
-      const isPlate=x.type===&quot;plate&quot;;
-      const unitLabel=isPlate?&quot;1장 중량&quot;:&quot;단중&quot;;
-      const unitValue=isPlate?`${fmt(Number(x.unitKg)||0,2)} kg/장`:`${fmt(Number(x.unitKg)||0,2)} kg/m`;
-      const qtyLabel=isPlate?&quot;수량&quot;:&quot;길이 / 수량&quot;;
-      const qtyValue=isPlate?`${fmt(Number(x.qty)||0,0)} 장`:`${fmt(Number(x.length)||0,0)} mm × ${fmt(Number(x.qty)||0,0)} 본`;
-      return `&lt;div class=&quot;item&quot;&gt;
-        &lt;div class=&quot;item-head&quot;&gt;&lt;div class=&quot;item-size&quot;&gt;${escapeHtml(x.name)}&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;remove&quot; data-remove=&quot;${i}&quot; aria-label=&quot;${i+1}번 항목 삭제&quot;&gt;삭제&lt;/button&gt;&lt;/div&gt;
-        &lt;div class=&quot;item-grid&quot;&gt;
-          &lt;div class=&quot;info&quot;&gt;&lt;div class=&quot;info-l&quot;&gt;${unitLabel}&lt;/div&gt;&lt;div class=&quot;info-v&quot;&gt;${unitValue}&lt;/div&gt;&lt;/div&gt;
-          &lt;div class=&quot;info&quot;&gt;&lt;div class=&quot;info-l&quot;&gt;${qtyLabel}&lt;/div&gt;&lt;div class=&quot;info-v&quot;&gt;${qtyValue}&lt;/div&gt;&lt;/div&gt;
-          &lt;div class=&quot;info&quot;&gt;&lt;div class=&quot;info-l&quot;&gt;소계&lt;/div&gt;&lt;div class=&quot;info-v&quot;&gt;${fmt(subtotal,2)} kg&lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;&lt;/div&gt;`;
-    }).join(&quot;&quot;);
-  }
-  total=items.reduce((sum,x)=&gt;sum+(Number(x.total)||0),0);
-  $(&quot;totalKg&quot;).textContent=fmt(total,2)+&quot; kg&quot;;
-  $(&quot;totalTon&quot;).textContent=fmt(total/1000,3)+&quot; t&quot;;
-  list.querySelectorAll(&quot;[data-remove]&quot;).forEach(btn=&gt;{
-    btn.addEventListener(&quot;click&quot;,()=&gt;removeItem(Number(btn.dataset.remove)));
-  });
-}
-$(&quot;stdTab&quot;).addEventListener(&quot;click&quot;,()=&gt;setMode(&quot;std&quot;));
-$(&quot;bhTab&quot;).addEventListener(&quot;click&quot;,()=&gt;setMode(&quot;bh&quot;));
-$(&quot;plateTab&quot;).addEventListener(&quot;click&quot;,()=&gt;setMode(&quot;plate&quot;));
-$(&quot;stdSearch&quot;).addEventListener(&quot;input&quot;,()=&gt;fillSizes($(&quot;stdSearch&quot;).value));
-$(&quot;stdSize&quot;).addEventListener(&quot;change&quot;,updateStdWeight);
-[&quot;bhH&quot;,&quot;bhB&quot;,&quot;bhTw&quot;,&quot;bhTf&quot;].forEach(id=&gt;$(id).addEventListener(&quot;input&quot;,calcBh));
-[&quot;plateT&quot;,&quot;plateW&quot;,&quot;plateL&quot;].forEach(id=&gt;$(id).addEventListener(&quot;input&quot;,calcPlate));
-$(&quot;plateQty&quot;).addEventListener(&quot;input&quot;,()=&gt;{});
-$(&quot;plateQuick&quot;).querySelectorAll(&quot;[data-t]&quot;).forEach(btn=&gt;btn.addEventListener(&quot;click&quot;,()=&gt;{
-  $(&quot;plateT&quot;).value=btn.dataset.t; calcPlate();
-}));
-$(&quot;add&quot;).addEventListener(&quot;click&quot;,addItem);
-$(&quot;clear&quot;).addEventListener(&quot;click&quot;,clearItems);
-fillSizes();
-setMode(&quot;std&quot;);
-calcBh(); calcPlate(); render();
-})();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-</textarea>
 <script src="./app/00-fflate.js"></script>
-<script src="./app/01-globals.js"></script>
-<script src="./app/02-parser.js"></script>
-<script src="./app/03-engine.js"></script>
-<script src="./app/04-xlpkg.js"></script>
-<script src="./app/05-fxtpl.js"></script>
-<script src="./app/06-form.js"></script>
-<script src="./app/07-feat1.js"></script>
-<script src="./app/08-feat2.js"></script>
-<script src="./app/09-visual.js"></script>
-<script src="./app/10-conv.js"></script>
-<script src="./app/11-status.js"></script>
-<script src="./app/12-cptpl.js"></script>
-<script src="./app/13-cpform.js"></script>
-<script src="./app/14-work.js"></script>
-<script src="./app/15-feat3.js"></script>
+<script src="./app/01-calcsrc.js"></script>
+<script src="./app/02-globals.js"></script>
+<script src="./app/03-parser.js"></script>
+<script src="./app/04-engine.js"></script>
+<script src="./app/05-xlpkg.js"></script>
+<script src="./app/06-fxtpl.js"></script>
+<script src="./app/07-form.js"></script>
+<script src="./app/08-feat1.js"></script>
+<script src="./app/09-feat2.js"></script>
+<script src="./app/10-visual.js"></script>
+<script src="./app/11-conv.js"></script>
+<script src="./app/12-status.js"></script>
+<script src="./app/13-cptpl.js"></script>
+<script src="./app/14-cpform.js"></script>
+<script src="./app/15-bctpl.js"></script>
+<script src="./app/16-bcform.js"></script>
+<script src="./app/17-work.js"></script>
+<script src="./app/18-feat3.js"></script>
 </body></html>

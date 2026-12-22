@@ -626,3 +626,66 @@ tr.cp-new td{border-top:2px solid var(--line-2)}
 .ohint{font-size:11px;font-weight:700;color:var(--warn)}
 .wtop .wn{color:var(--text);background:var(--surface-3,var(--surface-2));
   font-variant-numeric:tabular-nums}
+/* ── 배차신청서 ── */
+.bcgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 13px;
+  align-items:start;margin:15px 0 4px}
+.bcgrid label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.bcgrid .wl{font-size:11.5px;font-weight:700;color:var(--text-2);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.bcgrid .wl s{text-decoration:none;color:var(--text-3);font-weight:600;font-size:10.5px;margin-left:4px}
+.bcgrid input{width:100%;font-size:13px}
+.bcin{width:100%;border-collapse:collapse;font-size:12.5px}
+.bcin th{text-align:left;font-size:10.5px;font-weight:700;color:var(--text-3);
+  letter-spacing:.05em;padding:0 6px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bcin td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.bcin tbody tr:last-child td{border-bottom:0}
+.bcin td.bcn,.bcin th.bcn{width:26px;text-align:center;color:var(--text-3);font-weight:700}
+.bcin input{width:100%;font-size:12.5px;padding:5px 7px}
+.bcin td.bcact{white-space:nowrap;width:78px}
+.bcin td.bcact button{font-size:11px;padding:3px 7px;border-radius:6px;margin-left:3px}
+.bcfoot{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}
+.bcsum{font-size:12.5px;font-weight:700;color:var(--text-2)}
+.bcsum b{color:var(--text);font-variant-numeric:tabular-nums}
+.bcsum s{text-decoration:none;color:var(--text-3);font-weight:600}
+/* 목록 */
+.bcsl{width:100%;border-collapse:collapse;font-size:12.5px}
+.bcsl th{text-align:left;font-size:10.5px;font-weight:700;color:var(--text-3);
+  padding:0 8px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bcsl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bcsl tbody tr:last-child td{border-bottom:0}
+.bcsl tr.on td{background:var(--accent-soft)}
+.bcsl tr:hover td{background:var(--surface-2)}
+.bcsl .ck{width:30px;text-align:center}
+.bcsl .nm{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bcsl .sm{color:var(--text-2);font-weight:600}
+.bcsl .sm i{display:block;font-style:normal;font-size:11px;color:var(--text-3);margin-top:2px}
+.bcsl td.bcact{white-space:nowrap;text-align:right}
+.bcsl td.bcact button{font-size:11px;padding:3px 9px;border-radius:6px;margin-left:4px}
+.bcsl td.bcact .dang{color:var(--err);border-color:var(--err)}
+.bcempty{padding:28px 10px;text-align:center;display:flex;flex-direction:column;gap:7px}
+.bcempty b{font-size:14px;color:var(--text-2)}
+.bcempty span{font-size:12.5px;color:var(--text-3)}
+/* 찾기 창 */
+.bcov{position:fixed;inset:0;background:rgba(10,16,24,.55);z-index:90;
+  align-items:flex-start;justify-content:center;padding:56px 20px}
+.bcbox{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;
+  box-shadow:var(--sh-lift);width:min(1180px,100%);max-height:84vh;display:flex;flex-direction:column}
+.bchead{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bchead b{font-size:14px;font-weight:800;white-space:nowrap}
+.bchead input#bcQ{flex:1 1 260px;min-width:180px;font-size:13px}
+.bcchk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text-2);white-space:nowrap}
+.bcbody{overflow:auto;padding:4px 15px 15px}
+.bctbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.bctbl th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:10.5px;
+  font-weight:700;color:var(--text-3);padding:9px 8px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.bctbl td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bctbl tr.dim td{opacity:.55}
+.bctbl tr:hover td{background:var(--surface-2)}
+.bctbl .mk{font-weight:800}
+.bctbl .sm{color:var(--text-2);font-weight:600}
+.bctbl .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.bctbl .num.ok{color:var(--ok)}
+.bctbl button{font-size:11px;padding:3px 10px;border-radius:6px}
+.bcmore{font-size:11.5px;color:var(--text-3);font-weight:600;padding:9px 2px}
+@media(max-width:1200px){ .bcgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media(max-width:820px){ .bcgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
