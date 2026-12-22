@@ -698,5 +698,5 @@ function sExport(jk){
   const lr=sLateRows(jk,base);
   sheets.push({name:'멈춘 부재',aoa:lr.aoa,widths:lr.widths,lastColIdx:lr.lastColIdx,
                freezeRow:1,filterRef:'A1:M1'});
-  saveBookMulti({file:SJOBS[jk].title.replace(/\s/g,'')+'_업무현황_'+stamp()+'.xlsx',sheets:sheets});
+  saveBookMulti({file:SJOBS[jk].title.replace(/\s/g,'')+'_공정현황_'+stamp()+'.xlsx',sheets:sheets});
 }

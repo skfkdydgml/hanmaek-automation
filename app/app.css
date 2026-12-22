@@ -692,18 +692,21 @@ tr.cp-new td{border-top:2px solid var(--line-2)}
 
 /* ── 업무 현황 : 색은 쓰지 않고 간격만 벌려 구역을 나눈다 ── */
 #page-status .sub-h,
-#page-status .tdy-h{margin:34px 0 11px}
-#page-status .sub-h:first-of-type{margin-top:12px}
+#page-status .tdy-h{margin:56px 0 12px}
+#page-status .sub-h:first-child,
+#page-status .tdy-h:first-child{margin-top:12px}
+#page-status .table-wrap+.tdy-h{margin-top:54px}
 #page-status .sub-h{font-size:14.5px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
 #page-status .sub-h small{font-size:11.5px;font-weight:600;color:var(--text-3);margin-left:9px}
 #page-status .tdy-h{align-items:baseline;gap:10px}
 #page-status .tdy-t{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
 #page-status .tdy-t em{font-size:11.5px;margin-left:9px}
 #page-status .table-wrap{margin-bottom:4px}
-/* 날짜 표시 — 바탕색 없이 글자만 */
-.tdy-d{background:transparent;color:var(--text);padding:0;border-radius:0}
-.tdy-d b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
-.tdy-d s{text-decoration:none;font-size:11.5px;font-weight:700;color:var(--text-3);opacity:1}
+/* 날짜 표시 — 이 표의 기준일이라 파란 칩으로 세운다 */
+.tdy-d{background:var(--accent);color:var(--on-accent,#fff);
+  padding:5px 11px;border-radius:7px;display:inline-flex;align-items:baseline;gap:7px}
+.tdy-d b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:inherit}
+.tdy-d s{text-decoration:none;font-size:11.5px;font-weight:700;color:inherit;opacity:.82}
 /* 금일 칸 누르기 — 회색 음영만 */
 .stbl.tdy td.tdyc.pc{cursor:pointer}
 .stbl.tdy td.tdyc.pc:hover{background:var(--surface-2)}

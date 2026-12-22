@@ -134,7 +134,7 @@ function bcFind(){
   if(!pool.size){
     if(cnt)cnt.textContent='';
     box.innerHTML='<div class="bcempty"><b>작업일보가 없습니다.</b>'
-      +'<span>«업무 현황» 에서 작업일보를 먼저 올려 주세요. 올리신 자료는 3일 동안 남습니다.</span></div>';
+      +'<span>«공정현황» 에서 작업일보를 먼저 올려 주세요. 올리신 자료는 3일 동안 남습니다.</span></div>';
     return;
   }
   let list=[...pool.values()];
