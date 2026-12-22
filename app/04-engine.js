@@ -487,38 +487,45 @@ function exportSearch(key){
    머리글 3행 / 본문 4행부터 / 마지막 행 합계 */
 
 function exportOrder(key){
-  const v=VIEW[key];
+  const v=VIEW[key], d=DATA[key];
   if(!v||!v.rows.length)return alert('다운로드할 검색 결과가 없습니다.');
+  /* 업체명은 파일 제목과 작업지시 기록의 기준이므로 먼저 확인한다 */
   const meta=(typeof woMeta==='function')?woMeta():null;
   if(meta&&!meta.maker){
-    alert('업체명을 적어 주세요.\n파일 제목과 작업지시 기록에 들어갑니다.');
+    alert('업체명을 적어 주세요.\n파일 제목과 시트 이름, 작업지시 기록에 들어갑니다.');
     const el=document.getElementById('oMaker'); if(el)el.focus();
     return;
   }
   if(!v.agg&&!confirm('현재 집계가 꺼져 있어 원본 행이 그대로 나갑니다.\n소부재 발주서는 보통 집계 ON 상태로 뽑습니다. 계속할까요?'))return;
   const g=c=>col(key,c);
-  const rows=v.rows.map((r,i)=>[
-    i+1,
-    nz(r['ASSM-MK']  ?? r[g(C.assm)]),
+  /* 양식 9열 — NO·ASSM-MK 없이 MARK 부터 */
+  const rows=v.rows.map(r=>[
     nz(r['부재번호']  ?? r[g(C.mark)]),
     nz(r['규격']      ?? r[g(C.desc)]),
     keepExact(r['THK']    ?? r[g(C.thk)]),
     keepExact(r['WIDE']   ?? r[g(C.wide)]),
     keepExact(r['LENGTH'] ?? r[g(C.len)]),
     nz(r['재질']      ?? r[g(C.matl)]),
-    keepNum(r['총수량']       ?? r[g(C.qty)]),
-    keepNum(r['총중량(Kg)']   ?? r[g(C.wgt)]),
-    keepNum(r['총도장']       ?? r[g(C.paint)])
+    keepNum(r['총수량']     ?? r[g(C.qty)]),
+    keepNum(r['총중량(Kg)'] ?? r[g(C.wgt)]),
+    keepNum(r['총도장']     ?? r[g(C.paint)])
   ]);
-  /* 파일명 = 업체_주제_날짜. 메일로 보낸 뒤 제목만 보고도 누구에게 무엇을 언제 인지 읽혀야 한다.
-     같은 값으로 작업지시 기록도 한 줄 남는다 — 수량·중량은 방금 만든 표에서 그대로 가져온다. */
+  /* BOM 원본 시트 — 올리신 파일을 그대로 한 장 더 넣는다 */
+  const bom = (d&&d.cols&&d.rows)
+    ? { head:d.cols.slice(), rows:d.rows.map(r=>d.cols.map(c=>{
+        const x=r[c]; return (x===null||x===undefined)?'':x; })) }
+    : null;
+
   const name = meta ? woName(meta)
                     : PROJECTS[key].title.replace(/\s/g,'')+'_소부재발주_'+stamp()+'.xlsx';
-  if(fxSave(rows,name)){
-    console.log('소부재 발주 양식 저장 —',rows.length,'행 —',name);
+  const M = meta ? {no:meta.no,proj:meta.proj,topic:meta.topic,maker:meta.maker,file:name}
+                 : {no:'',proj:PROJECTS[key].title,topic:'',maker:'',file:name};
+  if(fxSave(rows,M,bom)){
+    console.log('소부재 발주 양식 저장 —',rows.length,'행 —',name,
+                '· 시트',fxSheetName(M.maker,M.topic),'· BOM 원본',bom?bom.rows.length:0,'행');
     if(meta&&typeof woLog==='function'){
       const sum=i=>rows.reduce((a,r)=>a+(parseFloat(String(r[i]).replace(/,/g,''))||0),0);
-      woLog(meta,name,{qty:sum(8), wgt:sum(9), lines:rows.length});
+      woLog(meta,name,{qty:sum(6), wgt:sum(7), lines:rows.length});
     }
   }
 }

@@ -520,19 +520,36 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
       받은 뒤 한 칸을 고쳐도 다른 칸이 따라 바뀌지 않습니다.
       여러 장이면 한 장씩 «목록에 추가» 하신 뒤 마지막에 골라서 한 파일로 받으세요.</p>
 
-    <div class="bcgrid">
-      <label><span class="wl">신청일 <s>사용예정일시도 같은 날로</s></span><input type="date" id="bcDate"></label>
-      <label><span class="wl">수주번호</span><input id="bcNo" list="bcNoL" placeholder="26-106" autocomplete="off"><datalist id="bcNoL"></datalist></label>
-      <label><span class="wl">공사명</span><input id="bcProj" list="bcProjL" placeholder="P5 FAB ST-2" autocomplete="off"><datalist id="bcProjL"></datalist></label>
-      <label><span class="wl">차종</span><input id="bcCar" list="bcCarL" placeholder="T/R" autocomplete="off"><datalist id="bcCarL"></datalist></label>
-      <label><span class="wl">차량크기</span><input id="bcSize" list="bcSizeL" placeholder="25TON" autocomplete="off"><datalist id="bcSizeL"></datalist></label>
-      <label><span class="wl">차량대수</span><input id="bcCnt2" type="number" step="1" min="0" placeholder="1"></label>
-      <label><span class="wl">출발지</span><input id="bcFrom" list="bcFromL" placeholder="화성한맥" autocomplete="off"><datalist id="bcFromL"></datalist></label>
-      <label><span class="wl">경유지 <s>없으면 비워 두세요</s></span><input id="bcVia" placeholder="-" autocomplete="off"></label>
-      <label><span class="wl">도착지</span><input id="bcTo" list="bcToL" placeholder="하나산업" autocomplete="off"><datalist id="bcToL"></datalist></label>
-      <label><span class="wl">사용목적</span><input id="bcUse" list="bcUseL" placeholder="현장출하" autocomplete="off"><datalist id="bcUseL"></datalist></label>
-      <label><span class="wl">운송사</span><input id="bcFirm" list="bcFirmL" placeholder="삼진물류" autocomplete="off"><datalist id="bcFirmL"></datalist></label>
-      <label><span class="wl">비고</span><input id="bcRmk" placeholder="비고" autocomplete="off"></label>
+    <div class="bcsec">
+      <div class="bcsec-h"><b>신청 정보</b><s>사용예정일시는 신청일과 같은 날로 들어갑니다</s></div>
+      <div class="bcgrid bcg3">
+        <label><span class="wl">신청일</span><input type="date" id="bcDate"></label>
+        <label><span class="wl">수주번호</span><input id="bcNo" list="bcNoL" placeholder="26-106" autocomplete="off"><datalist id="bcNoL"></datalist></label>
+        <label><span class="wl">공사명</span><input id="bcProj" list="bcProjL" placeholder="P5 FAB ST-2" autocomplete="off"><datalist id="bcProjL"></datalist></label>
+      </div>
+    </div>
+
+    <div class="bcsec">
+      <div class="bcsec-h"><b>차량</b></div>
+      <div class="bcgrid bcg4">
+        <label><span class="wl">차종</span><input id="bcCar" list="bcCarL" placeholder="T/R" autocomplete="off"><datalist id="bcCarL"></datalist></label>
+        <label><span class="wl">차량크기</span><input id="bcSize" list="bcSizeL" placeholder="25TON" autocomplete="off"><datalist id="bcSizeL"></datalist></label>
+        <label><span class="wl">차량대수</span><input id="bcCnt2" type="number" step="1" min="0" placeholder="1"></label>
+        <label><span class="wl">사용목적</span><input id="bcUse" list="bcUseL" placeholder="현장출하" autocomplete="off"><datalist id="bcUseL"></datalist></label>
+      </div>
+    </div>
+
+    <div class="bcsec">
+      <div class="bcsec-h"><b>운행 구간 · 운송사</b><s>경유지가 없으면 비워 두세요</s></div>
+      <div class="bcgrid bcg4">
+        <label><span class="wl">출발지</span><input id="bcFrom" list="bcFromL" placeholder="화성한맥" autocomplete="off"><datalist id="bcFromL"></datalist></label>
+        <label><span class="wl">경유지</span><input id="bcVia" placeholder="-" autocomplete="off"></label>
+        <label><span class="wl">도착지</span><input id="bcTo" list="bcToL" placeholder="하나산업" autocomplete="off"><datalist id="bcToL"></datalist></label>
+        <label><span class="wl">운송사</span><input id="bcFirm" list="bcFirmL" placeholder="삼진물류" autocomplete="off"><datalist id="bcFirmL"></datalist></label>
+      </div>
+      <div class="bcgrid" style="grid-template-columns:1fr;margin-top:11px">
+        <label><span class="wl">비고 <s>양식 오른쪽 위 비고 칸에 들어갑니다</s></span><input id="bcRmk" placeholder="예: 오전 상차" autocomplete="off"></label>
+      </div>
     </div>
 
     <h3 class="sub-h">적재 내용 <small>8줄까지 · 「찾기」를 누르면 작업일보에서 골라 넣습니다</small></h3>

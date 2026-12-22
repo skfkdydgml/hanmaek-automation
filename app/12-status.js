@@ -447,10 +447,36 @@ function sTodayCalc(g,base){
   });
   return {tot:tot,by:by,any:any,dim:dim};
 }
-function sTdCell(c){
+function sTdCell(c,click,on){
   if(!c||(!c.q&&!c.w))return '<td class="tdyc zero">—</td>';
-  return '<td class="tdyc"><b>'+c.q.toLocaleString()+'</b><s>개</s>'
+  return '<td class="tdyc'+(click?' pc':'')+(on?' on':'')+'"'
+    +(click?' onclick="'+click+'"':'')+'><b>'+c.q.toLocaleString()+'</b><s>개</s>'
     +'<i>'+sFmtT(c.w/1000)+' t</i></td>';
+}
+/* 금일 칸을 누르면 그날 그 공정을 넘어간 부재를 펼친다 */
+function sTdList(g,day,i){
+  const NM=g.names;
+  const rows=g.rows.filter(r=>r.st[i]===day);
+  if(!rows.length)return '<div class="dnone">이 칸에 해당하는 부재가 없습니다.</div>';
+  const m=new Map();
+  rows.forEach(r=>{
+    const k=r.unit+'\u0001'+r.maker+'\u0001'+r.mark+'\u0001'+r.spec+'\u0001'+r.len;
+    if(!m.has(k))m.set(k,{unit:r.unit,maker:r.maker,mark:r.mark,spec:r.spec,len:r.len,q:0,w:0});
+    const o=m.get(k); o.q+=r.qty; o.w+=r.wgt;
+  });
+  const list=[...m.values()].sort((a,b)=>b.w-a.w);
+  const q=list.reduce((a,x)=>a+x.q,0), w=list.reduce((a,x)=>a+x.w,0);
+  return '<div class="dhead">'+day+' 에 <strong>'+NM[i]+'</strong> 를 넘어간 부재 '
+    +'<strong>'+q.toLocaleString()+'개</strong> · <strong>'+sFmtT(w/1000)+' t</strong></div>'
+    +'<div class="table-wrap"><table class="dtbl"><thead><tr>'
+    +'<th>부재번호</th><th>유니트</th><th>업체</th><th>규격</th><th>길이</th><th>수량</th><th>중량</th>'
+    +'</tr></thead><tbody>'
+    +list.map(o=>'<tr><td class="dmkc">'+cut(o.mark,34)+'</td>'
+      +'<td class="ds">'+cut(o.unit,16)+'</td><td class="ds">'+cut(o.maker,20)+'</td>'
+      +'<td class="ds">'+cut(o.spec,28)+'</td><td class="ds nm">'+(o.len||'')+'</td>'
+      +'<td class="dq">'+o.q.toLocaleString()+'개</td>'
+      +'<td class="dq">'+sFmtT(o.w/1000)+' t</td></tr>').join('')
+    +'</tbody></table></div>';
 }
 /* «금일» 은 이 동의 마지막 기록일로 잡는다.
    공사 공통 기준일(가장 늦은 동의 날짜)로 재면, 기록이 하루라도 뜸한 동은
@@ -464,7 +490,7 @@ function sDowTxt(d){
 function sDayHead(title,day,note,sub){
   return '<div class="tdy-h"><div class="tdy-t">'+title
     +(sub?'<em>'+sub+'</em>':'')+'</div>'
-    +'<div class="tdy-d"><b>'+(day||'—')+'</b><s>'+sDowTxt(day).trim()+'</s></div>'
+    +(day?'<div class="tdy-d"><b>'+day+'</b><s>'+sDowTxt(day).trim()+'</s></div>':'')
     +(note?'<div class="tdy-n">'+note+'</div>':'')+'</div>';
 }
 function sToday(g,base){
@@ -479,16 +505,22 @@ function sToday(g,base){
     return head+'<div class="tdy-none">'+(day||'—')+sDowTxt(day)+' 에 이 동에서 넘어간 물량이 없습니다.</div>';
   }
   const dshort=(day||'').slice(5)+sDowTxt(day);
+  const jk=g.jk;
+  const oid=n=>'TDY|'+g.part+'|'+n;
+  let body='<tr><td class="l"><b>전체</b></td>'
+    +T.tot.map((c,i)=>sTdCell(c,(c&&(c.q||c.w))?('sOpen(\''+jk+'\',\''+oid(i)+'\')'):'',
+                              SOPEN===oid(i))).join('')+'</tr>';
+  const opn=NM.map((n,i)=>oid(i)).indexOf(SOPEN);
+  if(opn>=0)body+='<tr class="drow"><td colspan="'+(N+1)+'">'+sTdList(g,day,opn)+'</td></tr>';
   let h=head+'<div class="table-wrap"><table class="stbl tdy"><thead><tr>'
-    +'<th class="l dcol">'+dshort+' 실적</th>'
-    +NM.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody><tr><td class="l"><b>전체</b></td>'
-    +T.tot.map(sTdCell).join('')+'</tr></tbody></table></div>';
+    +'<th class="l dcol">'+dshort+' 실적 <em>칸을 누르면 부재가 보입니다</em></th>'
+    +NM.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 
   const lbl = T.dim==='unit' ? '유니트' : '업체';
   const keys=[...T.by.keys()].sort((a,b)=>{
     const wa=T.by.get(a).reduce((x,c)=>x+c.w,0), wb=T.by.get(b).reduce((x,c)=>x+c.w,0);
     return wb-wa; });
-  h+=sDayHead('금일 공정별 물량 세부내역',day,'',lbl+'별')
+  h+=sDayHead('금일 공정별 물량 세부내역','','',lbl+'별')
     +'<div class="table-wrap"><table class="stbl tdy"><thead><tr>'
     +'<th class="l dcol">'+lbl+' <s>'+dshort+'</s></th>'
     +NM.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>';

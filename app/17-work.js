@@ -101,7 +101,10 @@ function woPreview(){
   if(hint){
     const miss=[['수주번호',m.no],['공사명',m.proj],['주제',m.topic]]
       .filter(x=>!x[1]).map(x=>x[0]);
-    hint.textContent = (m.maker&&miss.length) ? '비어 있어 빠짐 — '+miss.join(' · ') : '';
+    const sh = m.maker&&typeof fxSheetName==='function'
+      ? '시트 이름 ' + fxSheetName(m.maker,m.topic) : '';
+    hint.textContent = [sh, miss.length?'비어 있어 빠짐 — '+miss.join(' · '):'']
+      .filter(Boolean).join('   ·   ');
   }
 }
 
