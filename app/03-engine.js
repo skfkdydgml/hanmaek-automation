@@ -489,6 +489,12 @@ function exportSearch(key){
 function exportOrder(key){
   const v=VIEW[key];
   if(!v||!v.rows.length)return alert('다운로드할 검색 결과가 없습니다.');
+  const meta=(typeof woMeta==='function')?woMeta():null;
+  if(meta&&!meta.maker){
+    alert('업체명을 적어 주세요.\n파일 제목과 작업지시 기록에 들어갑니다.');
+    const el=document.getElementById('oMaker'); if(el)el.focus();
+    return;
+  }
   if(!v.agg&&!confirm('현재 집계가 꺼져 있어 원본 행이 그대로 나갑니다.\n소부재 발주서는 보통 집계 ON 상태로 뽑습니다. 계속할까요?'))return;
   const g=c=>col(key,c);
   const rows=v.rows.map((r,i)=>[
@@ -504,9 +510,17 @@ function exportOrder(key){
     keepNum(r['총중량(Kg)']   ?? r[g(C.wgt)]),
     keepNum(r['총도장']       ?? r[g(C.paint)])
   ]);
-  const name=PROJECTS[key].title.replace(/\s/g,'')+'_소부재발주_'+stamp()+'.xlsx';
-  if(fxSave(rows,name))
-    console.log('소부재 발주 양식 저장 —',rows.length,'행');
+  /* 파일명 = 업체_주제_날짜. 메일로 보낸 뒤 제목만 보고도 누구에게 무엇을 언제 인지 읽혀야 한다.
+     같은 값으로 작업지시 기록도 한 줄 남는다 — 수량·중량은 방금 만든 표에서 그대로 가져온다. */
+  const name = meta ? woName(meta)
+                    : PROJECTS[key].title.replace(/\s/g,'')+'_소부재발주_'+stamp()+'.xlsx';
+  if(fxSave(rows,name)){
+    console.log('소부재 발주 양식 저장 —',rows.length,'행 —',name);
+    if(meta&&typeof woLog==='function'){
+      const sum=i=>rows.reduce((a,r)=>a+(parseFloat(String(r[i]).replace(/,/g,''))||0),0);
+      woLog(meta,name,{qty:sum(8), wgt:sum(9), lines:rows.length});
+    }
+  }
 }
 
 /* ================= 📍 현장 위치 기록 (작업일보 Check list 기준) ================= */

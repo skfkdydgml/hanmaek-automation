@@ -18,7 +18,6 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
   <div class="brand">Work Assistant</div>
   <nav class="main-tabs">
     <button class="main-tab active" onclick="showPage('status',this)">업무 현황</button>
-    <button class="main-tab" onclick="showPage('work',this)">작업지시 기록</button>
     <button class="main-tab" onclick="showPage('order',this)">BOM 소부재 발주</button>
     <button class="main-tab" onclick="showPage('dwg',this)">리뷰전 도면 비교</button>
     <button class="main-tab" onclick="showPage('bdiff',this)">BOM 리뷰전 비교</button>
@@ -333,60 +332,6 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
 </div>
 
 <!-- ==================== 3. BOM 소부재 발주 ==================== -->
-<div class="page" id="page-work">
-  <div class="panel" id="wForm">
-    <h2>작업지시 기록</h2>
-    <p class="desc">업체에 내린 지시를 적어 두고, 나중에 날짜·업체·내용으로 되짚습니다.
-      기록은 <strong>이 브라우저 안에만</strong> 저장되니 가끔 백업을 받아 두세요.</p>
-    <div class="wgrid">
-      <label><span class="wl">지시일</span><input type="date" id="wDate"></label>
-      <label><span class="wl">업체</span><input id="wMaker" list="wMakerL" placeholder="업체명" autocomplete="off">
-        <datalist id="wMakerL"></datalist></label>
-      <label><span class="wl">공사 <s>안 적어도 됩니다</s></span><input id="wProj" list="wProjL" placeholder="예: P5 대기방지" autocomplete="off">
-        <datalist id="wProjL"></datalist></label>
-      <label><span class="wl">구분</span><input id="wKind" list="wKindL" placeholder="고르거나 직접 입력" autocomplete="off">
-        <datalist id="wKindL"></datalist></label>
-      <label><span class="wl">수량 <s>개</s></span><input id="wQty" type="number" step="1" min="0" placeholder="0"></label>
-      <label><span class="wl">중량 <s>kg</s></span><input id="wWgt" type="number" step="0.1" min="0" placeholder="0"></label>
-      <label class="wwide"><span class="wl">지시 내용</span><textarea id="wText" rows="2" placeholder="무엇을, 어디에, 언제까지 — 나중에 이 글로 찾습니다"></textarea></label>
-      <div class="wbtns">
-        <button type="button" class="primary" id="wAddBtn" onclick="wAdd()">기록 추가</button>
-        <button type="button" id="wCancel" style="display:none" onclick="wReset();wMsg('')">수정 취소</button>
-        <span id="wMsg" class="wmsg"></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="wbar">
-      <input id="fQ" class="wq" placeholder="지시 내용에서 찾기 — 부재번호, 동, 무슨 일이든" oninput="wRender()">
-      <select id="fKind" data-all="구분 전체" onchange="wRender()"></select>
-      <select id="fProj" data-all="공사 전체" onchange="wRender()"></select>
-      <span class="wrange">
-        <input type="date" id="fFrom" title="시작일" onchange="wRender()">
-        <s>~</s>
-        <input type="date" id="fTo" title="종료일" onchange="wRender()">
-        <button type="button" id="fClr" title="기간 지우기" onclick="wClrRange()">×</button>
-      </span>
-      <div class="wseg">
-        <button type="button" id="vMaker" class="on" onclick="wView('maker')">업체별</button>
-        <button type="button" id="vDate" onclick="wView('date')">날짜순</button>
-      </div>
-      <span id="wCount" class="wcnt"></span>
-      <span class="wsp"></span>
-      <span class="wgrp">
-        <button type="button" onclick="wExport()">엑셀 받기</button>
-        <button type="button" onclick="wBackup()">백업</button>
-        <button type="button" onclick="wRestorePick()">복원</button>
-      </span>
-      <input type="file" id="wFile" accept=".json,application/json" style="display:none"
-             onchange="wRestore(this)">
-    </div>
-    <div id="wChips" class="wchips"></div>
-    <div id="wTl" class="wtl"></div>
-  </div>
-</div>
-
 <div class="page" id="page-order">
   <div class="panel">
     <h2>BOM 부재 검색 · 소부재 발주</h2>
@@ -417,6 +362,16 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
       <input type="text" id="qThk-main" placeholder="THK (완전일치)" oninput="render('main')">
       <input type="text" id="qRmk-main" placeholder="비고 (REMARK)" oninput="render('main')">
     </div>
+    <div class="ordmeta">
+      <label><span class="wl">업체</span>
+        <input id="oMaker" list="wMakerL" placeholder="업체명" autocomplete="off">
+        <datalist id="wMakerL"></datalist></label>
+      <label><span class="wl">주제 <s>파일 제목에 들어갑니다</s></span>
+        <input id="oTopic" list="wTopicL" placeholder="예: FN3 2절주 소부재" autocomplete="off">
+        <datalist id="wTopicL"></datalist></label>
+      <label><span class="wl">지시일</span><input type="date" id="oDate"></label>
+      <div class="ordname"><s>파일명</s><b id="oName">—</b><span id="wMsg" class="wmsg"></span></div>
+    </div>
     <div class="btns">
       <button class="btn btn-gray" id="agg-main" onclick="toggleAgg('main')">집계 OFF</button>
       <button class="btn btn-green" onclick="exportOrder('main')">소부재 발주 양식 다운로드</button>
@@ -424,6 +379,37 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
       <button class="btn btn-gray" onclick="resetSearch('main')">검색 초기화</button>
     </div>
     <div class="table-wrap"><table id="tbl-main"><thead></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <h2>작업지시 기록</h2>
+    <p class="desc">위에서 <strong>소부재 발주 양식을 받을 때마다</strong> 업체·주제·수량·중량이 자동으로 여기에 쌓입니다.
+      따로 적으실 것은 없습니다. 기록은 이 브라우저 안에만 저장되니 가끔 백업을 받아 두세요.</p>
+    <div class="wbar">
+      <input id="fQ" class="wq" placeholder="주제·업체·파일명에서 찾기" oninput="wRender()">
+      <select id="fKind" data-all="구분 전체" onchange="wRender()"></select>
+      <span class="wrange">
+        <input type="date" id="fFrom" title="시작일" onchange="wRender()">
+        <s>~</s>
+        <input type="date" id="fTo" title="종료일" onchange="wRender()">
+        <button type="button" id="fClr" title="기간 지우기" onclick="wClrRange()">×</button>
+      </span>
+      <div class="wseg">
+        <button type="button" id="vMaker" class="on" onclick="wView('maker')">업체별</button>
+        <button type="button" id="vDate" onclick="wView('date')">날짜순</button>
+      </div>
+      <span id="wCount" class="wcnt"></span>
+      <span class="wsp"></span>
+      <span class="wgrp">
+        <button type="button" onclick="wExport()">엑셀 받기</button>
+        <button type="button" onclick="wBackup()">백업</button>
+        <button type="button" onclick="wRestorePick()">복원</button>
+      </span>
+      <input type="file" id="wFile" accept=".json,application/json" style="display:none"
+             onchange="wRestore(this)">
+    </div>
+    <div id="wChips" class="wchips"></div>
+    <div id="wTl" class="wtl"></div>
   </div>
 </div>
 

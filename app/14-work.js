@@ -1,14 +1,12 @@
-/* ───────── 작업지시 기록 ─────────
-   업체에 내린 지시를 한 줄씩 쌓아 두고, 날짜 타임라인으로 되짚어 본다.
-   저장은 이 브라우저 안(IndexedDB, 막히면 localStorage). 서버로 나가지 않는다. */
+/* ───────── 작업지시 기록 (소부재 발주 탭 안) ─────────
+   따로 적는 칸은 없다. 소부재 발주 양식을 받을 때마다
+   업체·주제·지시일·수량·중량·파일명이 그대로 한 줄로 쌓인다. */
 
 const WKEY='work_orders';
-const WKIND0=['소부재 가공','CP 발행 / 가공 지시'];
 const WDOW=['일','월','화','수','목','금','토'];
-let WO=[];          /* 기록 전체 */
-let WEDIT='';       /* 수정 중인 기록 id */
-let WVIEW='maker';  /* 보기 — maker: 업체별 / date: 날짜순 */
-let WMK='';         /* 고른 업체 (빈 값이면 전체) */
+let WO=[];
+let WVIEW='maker';   /* 보기 — maker: 업체별 / date: 날짜순 */
+let WMK='';          /* 고른 업체 (빈 값이면 전체) */
 
 function wToday(){ const d=new Date(),p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
@@ -18,18 +16,15 @@ function wEsc(s){ return String(s==null?'':s)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function wWgtTxt(kg){
   if(!kg)return '';
-  return kg>=1000 ? (kg/1000).toFixed(kg>=100000?0:1)+' t' : kg.toLocaleString()+' kg';
+  return kg>=1000 ? (kg/1000).toFixed(kg>=100000?0:1)+' t' : Math.round(kg).toLocaleString()+' kg';
 }
-function wDayTxt(s){
-  const d=new Date(s+'T00:00:00');
-  if(isNaN(d))return s;
-  return s+' ('+WDOW[d.getDay()]+')';
-}
+function wDayTxt(s){ const d=new Date(s+'T00:00:00');
+  return isNaN(d)?s:s+' ('+WDOW[d.getDay()]+')'; }
 function wAgo(s){
   const d=new Date(s+'T00:00:00'), t=new Date(wToday()+'T00:00:00');
   if(isNaN(d))return '';
   const n=Math.round((t-d)/86400000);
-  return n<=0?'오늘':(n===1?'어제':n+'일 전');
+  return n<0?(-n)+'일 뒤':(n===0?'오늘':(n===1?'어제':n+'일 전'));
 }
 
 /* ── 저장·복원 ── */
@@ -50,10 +45,10 @@ function wMsg(t,bad){
   const el=document.getElementById('wMsg');
   if(!el)return;
   el.textContent=t; el.className=bad?'wmsg bad':'wmsg';
-  if(t)setTimeout(()=>{ if(el.textContent===t)el.textContent=''; },4000);
+  if(t)setTimeout(()=>{ if(el.textContent===t)el.textContent=''; },5000);
 }
 
-/* ── 드롭다운 목록은 지금까지 적은 값에서 모은다 ── */
+/* ── 드롭다운은 지금까지 쌓인 값에서 모은다 ── */
 function wUniq(f,seed){
   const s=new Set(seed||[]);
   WO.forEach(r=>{ const v=(r[f]||'').trim(); if(v)s.add(v); });
@@ -72,69 +67,67 @@ function wFill(id,arr,keep){
   }
 }
 function wLists(){
-  const mk=wUniq('maker'), pj=wUniq('proj'), kd=wUniq('kind',WKIND0);
-  wFill('wMakerL',mk); wFill('wProjL',pj); wFill('wKindL',kd);
-  wFill('fProj',pj,true); wFill('fKind',kd,true);
+  wFill('wMakerL',wUniq('maker'));
+  wFill('wTopicL',wUniq('text'));
+  wFill('fKind',wUniq('kind'),true);
 }
 
-/* ── 추가 / 수정 ── */
-async function wAdd(){
-  const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
-  const rec={
-    id   : WEDIT||wId(),
-    date : g('wDate')||wToday(),
-    maker: g('wMaker'),
-    proj : g('wProj'),
-    kind : g('wKind'),
-    text : document.getElementById('wText').value.trim(),
-    qty  : wNum(g('wQty')),
-    wgt  : wNum(g('wWgt')),
-    at   : WEDIT ? (WO.find(r=>r.id===WEDIT)||{}).at||new Date().toISOString()
-                 : new Date().toISOString()
-  };
-  if(!rec.maker){ wMsg('업체를 적어 주세요.',1); document.getElementById('wMaker').focus(); return; }
-  if(!rec.text){ wMsg('지시 내용을 적어 주세요.',1); document.getElementById('wText').focus(); return; }
+/* ── 파일명 = 업체_주제_날짜 ──
+   메일로 보낸 뒤 파일 제목만 보고도 «누구에게 무엇을 언제» 가 읽혀야 한다. */
+function wSafe(s){
+  return String(s==null?'':s).replace(/[\\/:*?"<>|]/g,'')
+    .replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
+}
+function woMeta(){
+  const g=id=>{ const e=document.getElementById(id); return e?e.value:''; };
+  return { maker:wSafe(g('oMaker')), topic:wSafe(g('oTopic')), date:g('oDate')||wToday() };
+}
+function woName(m){
+  const d=(m.date||wToday()).replace(/-/g,'');
+  return [m.maker, m.topic||'소부재발주', d].filter(Boolean).join('_')+'.xlsx';
+}
+function woPreview(){
+  const el=document.getElementById('oName'); if(!el)return;
+  const m=woMeta();
+  el.textContent = m.maker ? woName(m) : '업체명을 적으면 파일명이 만들어집니다';
+  el.className = m.maker ? '' : 'dim';
+}
 
-  if(WEDIT){ const i=WO.findIndex(r=>r.id===WEDIT); if(i>=0)WO[i]=rec; else WO.push(rec); }
-  else WO.push(rec);
-
+/* 발주 양식을 받은 직후 호출된다. 사람이 적는 값은 업체·주제뿐이고
+   수량·중량·행수는 방금 내보낸 표에서 그대로 가져오므로 손으로 틀릴 일이 없다. */
+async function woLog(m,fname,stat){
+  const rd=(v,n)=>Math.round(((v||0)+Number.EPSILON)*Math.pow(10,n))/Math.pow(10,n);
+  const rec={ id:wId(), date:m.date, maker:m.maker, proj:'',
+              kind:'소부재 가공', text:m.topic||'소부재 발주',
+              qty:rd(stat&&stat.qty,2), wgt:rd(stat&&stat.wgt,2), lines:(stat&&stat.lines)||0,
+              file:fname, at:new Date().toISOString() };
+  WO.push(rec);
   const ok=await wStore();
-  wMsg(ok ? (WEDIT?'고쳤습니다.':'기록했습니다. 총 '+WO.length+'건')
-          : '저장이 안 됐습니다. 브라우저 저장이 막힌 환경일 수 있습니다.', !ok);
-  WEDIT=''; wReset(1); wLists(); wRender();
+  wLists(); wRender();
+  wMsg(ok ? '아래에 기록했습니다 — '+rec.maker+' · '+rec.text
+          : '파일은 받았지만 기록 저장이 안 됐습니다 (브라우저 저장이 막힌 환경일 수 있습니다).', !ok);
+  return ok;
 }
-function wReset(keepHead){
-  WEDIT='';
-  const s=(id,v)=>{ const e=document.getElementById(id); if(e)e.value=v; };
-  if(!keepHead){ s('wDate',wToday()); s('wMaker',''); s('wProj',''); s('wKind',''); }
-  s('wText',''); s('wQty',''); s('wWgt','');
-  const b=document.getElementById('wAddBtn'); if(b)b.textContent='기록 추가';
-  const c=document.getElementById('wCancel'); if(c)c.style.display='none';
-}
-function wEdit(id){
+
+async function wEditTopic(id){
   const r=WO.find(x=>x.id===id); if(!r)return;
-  WEDIT=id;
-  const s=(i,v)=>{ const e=document.getElementById(i); if(e)e.value=v; };
-  s('wDate',r.date); s('wMaker',r.maker); s('wProj',r.proj); s('wKind',r.kind);
-  s('wText',r.text); s('wQty',r.qty||''); s('wWgt',r.wgt||'');
-  document.getElementById('wAddBtn').textContent='고친 내용 저장';
-  document.getElementById('wCancel').style.display='';
-  document.getElementById('wForm').scrollIntoView({behavior:'smooth',block:'center'});
-  wMsg('수정 중입니다. 저장을 누르면 이 기록이 바뀝니다.');
+  const v=prompt('주제를 고칩니다. (이미 받은 파일의 이름은 바뀌지 않습니다)', r.text);
+  if(v===null)return;
+  r.text=wSafe(v);
+  const ok=await wStore();
+  wLists(); wRender();
+  wMsg(ok?'고쳤습니다.':'저장이 안 됐습니다.',!ok);
 }
 async function wDel(id){
   const r=WO.find(x=>x.id===id); if(!r)return;
   if(!confirm('이 기록을 지웁니다.\n\n'+r.date+' · '+r.maker+'\n'+cut(r.text,60)))return;
   WO=WO.filter(x=>x.id!==id);
-  if(WEDIT===id)wReset();
   const ok=await wStore();
-  wMsg(ok?'지웠습니다. 총 '+WO.length+'건':'저장이 안 됐습니다.',!ok);
   wLists(); wRender();
+  wMsg(ok?'지웠습니다. 총 '+WO.length+'건':'저장이 안 됐습니다.',!ok);
 }
 
-/* ── 걸러내기 ──
-   기간은 «언제 지시했나» 를 찾는 조건이 아니라, 분기·월 단위로 범위를 좁힐 때 쓴다.
-   비워 두면 전체. 한쪽만 적어도 된다 (10-01 부터 / ~ 12-31 까지). */
+/* ── 걸러내기 ── */
 function wRange(){
   const g=id=>{ const e=document.getElementById(id); return e?e.value:''; };
   return {from:g('fFrom'), to:g('fTo')};
@@ -154,7 +147,7 @@ function wPass(r,q,pj,kd,R){
   if(kd&&r.kind!==kd)return false;
   if(R.from&&r.date<R.from)return false;
   if(R.to&&r.date>R.to)return false;
-  if(q){ const hay=[r.date,r.maker,r.proj,r.kind,r.text].join(' ').toLowerCase();
+  if(q){ const hay=[r.date,r.maker,r.proj,r.kind,r.text,r.file].join(' ').toLowerCase();
          if(hay.indexOf(q)<0)return false; }
   return true;
 }
@@ -165,9 +158,7 @@ function wFiltered(){
     .sort((a,b)=>(b.date<a.date?-1:b.date>a.date?1:0)||(b.at<a.at?-1:1));
 }
 
-/* ── 보기 ──
-   찾는 쪽은 «언제·어디에» 이므로, 업체를 먼저 고르고 날짜를 읽는 순서로 둔다.
-   기간으로 거르는 칸은 두지 않는다 — 날짜는 찾는 조건이 아니라 찾아낼 답이다. */
+/* ── 보기 ── */
 function wView(v){
   WVIEW=v;
   const a=document.getElementById('vMaker'), b=document.getElementById('vDate');
@@ -177,7 +168,6 @@ function wView(v){
 }
 function wPick(mk){ WMK=(WMK===mk?'':mk); wRender(); }
 
-/* 업체 칩 — 한 번 눌러 좁힌다. 마지막 지시일이 칩에 붙어 있어 누르기 전에도 보인다. */
 function wChips(){
   const box=document.getElementById('wChips'); if(!box)return;
   const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
@@ -196,11 +186,11 @@ function wChips(){
         +'<s>'+o.n+'건</s><u>'+o.last.slice(5)+'</u></button>'; }).join('');
 }
 
-/* 한 줄 — 날짜를 맨 앞 고정 칸에 둬서 눈으로 훑어 내려갈 수 있게 한다 */
 function wRowHtml(r,showMaker){
   const meta=[];
   if(r.qty)meta.push(r.qty.toLocaleString()+'개');
   if(r.wgt)meta.push(wWgtTxt(r.wgt));
+  if(r.lines)meta.push(r.lines.toLocaleString()+'행');
   const d=new Date(r.date+'T00:00:00');
   const dw=isNaN(d)?'':'('+WDOW[d.getDay()]+')';
   const yr=r.date.slice(0,4)!==wToday().slice(0,4) ? '<s>'+r.date.slice(0,4)+'</s>' : '';
@@ -212,37 +202,37 @@ function wRowHtml(r,showMaker){
       +(r.proj?'<i class="wp">'+wEsc(r.proj)+'</i>':'')
       +(meta.length?'<span class="wm">'+meta.join(' · ')+'</span>':'')
       +'<span class="wact">'
-      +'<button type="button" onclick="wEdit(\''+r.id+'\')">수정</button>'
+      +'<button type="button" onclick="wEditTopic(\''+r.id+'\')">주제 수정</button>'
       +'<button type="button" class="dang" onclick="wDel(\''+r.id+'\')">삭제</button>'
       +'</span></div>'
-    +'<div class="wtx">'+wEsc(r.text).replace(/\n/g,'<br>')+'</div></div></div>';
+    +'<div class="wtx">'+wEsc(r.text)+'</div>'
+    +(r.file?'<div class="wfile">'+wEsc(r.file)+'</div>':'')
+    +'</div></div>';
 }
 
 function wRender(){
   const box=document.getElementById('wTl'); if(!box)return;
   wChips();
   const list=wFiltered();
-  const cnt=document.getElementById('wCount');
   const rt=wRangeTxt();
   const clr=document.getElementById('fClr');
   if(clr)clr.style.visibility=rt?'visible':'hidden';
+  const cnt=document.getElementById('wCount');
   if(cnt)cnt.textContent = WO.length
-    ? '전체 '+WO.length.toLocaleString()+'건 중 '+list.length.toLocaleString()+'건'
-      +(rt?' · '+rt:'')
+    ? '전체 '+WO.length.toLocaleString()+'건 중 '+list.length.toLocaleString()+'건'+(rt?' · '+rt:'')
     : '아직 기록이 없습니다';
 
   if(!WO.length){
     box.innerHTML='<div class="wempty"><b>아직 기록이 없습니다.</b>'
-      +'<span>위에 업체와 지시 내용을 적고 «기록 추가»를 누르시면 여기에 쌓입니다.</span></div>';
+      +'<span>위에서 업체와 주제를 적고 «소부재 발주 양식 다운로드» 를 누르시면 여기에 쌓입니다.</span></div>';
     return;
   }
   if(!list.length){
     const R=wRange();
     const bad = R.from&&R.to&&R.from>R.to;
     box.innerHTML='<div class="wempty"><b>조건에 맞는 기록이 없습니다.</b><span>'
-      +(bad ? '시작일이 종료일보다 뒤입니다 — 두 날짜를 바꿔 넣어 보세요.'
-            : '검색어나 기간을 지우거나 «전체» 칩을 눌러 보세요.')
-      +'</span></div>';
+      +(bad?'시작일이 종료일보다 뒤입니다 — 두 날짜를 바꿔 넣어 보세요.'
+           :'검색어나 기간을 지우거나 «전체» 칩을 눌러 보세요.')+'</span></div>';
     return;
   }
 
@@ -251,8 +241,7 @@ function wRender(){
     const m=new Map();
     list.forEach(r=>{ if(!m.has(r.maker))m.set(r.maker,[]); m.get(r.maker).push(r); });
     const keys=[...m.keys()].sort((x,y)=>{
-      const a=m.get(x)[0].date, b=m.get(y)[0].date;
-      return b<a?-1:b>a?1:0; });
+      const a=m.get(x)[0].date, b=m.get(y)[0].date; return b<a?-1:b>a?1:0; });
     keys.forEach(k=>{
       const rs=m.get(k);
       const q=rs.reduce((a,x)=>a+(x.qty||0),0), w=rs.reduce((a,x)=>a+(x.wgt||0),0);
@@ -283,27 +272,25 @@ function wRender(){
 function wExport(){
   const list=wFiltered();
   if(!list.length){ wMsg('내보낼 기록이 없습니다.',1); return; }
-  const aoa=[['지시일','요일','업체','공사','구분','지시 내용','수량(개)','중량(kg)','기록 시각']];
+  const aoa=[['지시일','요일','업체','공사','구분','주제','수량(개)','중량(kg)','행수','보낸 파일명','기록 시각']];
   list.forEach(r=>{
     const d=new Date(r.date+'T00:00:00');
     aoa.push([r.date, isNaN(d)?'':WDOW[d.getDay()], r.maker, r.proj, r.kind, r.text,
-              r.qty||'', r.wgt||'', (r.at||'').replace('T',' ').slice(0,16)]);
+              r.qty||'', r.wgt||'', r.lines||'', r.file||'',
+              (r.at||'').replace('T',' ').slice(0,16)]);
   });
-  const R=wRange(), d=x=>x.replace(/-/g,'');
-  const tag = (R.from&&R.to) ? d(R.from)+'-'+d(R.to)
-            : R.from ? d(R.from)+'-이후'
-            : R.to   ? '~'+d(R.to)
+  const R=wRange(), dd=x=>x.replace(/-/g,'');
+  const tag = (R.from&&R.to) ? dd(R.from)+'-'+dd(R.to)
+            : R.from ? dd(R.from)+'-이후'
+            : R.to   ? '~'+dd(R.to)
             : wToday().replace(/-/g,'');
-  const fname='작업지시_기록_'+tag+'.xlsx';
-  saveBookMulti({ file:fname,
-    sheets:[{ name:'작업지시', aoa:aoa, widths:[12,6,14,16,20,60,10,12,17],
-              lastColIdx:8, freezeRow:1, filterRef:'A1:I'+aoa.length }] });
+  saveBookMulti({ file:'작업지시_기록_'+tag+'.xlsx',
+    sheets:[{ name:'작업지시', aoa:aoa, widths:[12,6,14,16,14,34,10,12,8,46,17],
+              lastColIdx:10, freezeRow:1, filterRef:'A1:K'+aoa.length }] });
   wMsg(list.length+'건을 엑셀로 내려받았습니다.');
 }
 
-/* ── 백업 / 복원 ──
-   이 기록은 이 브라우저 안에만 있다. PC를 바꾸거나 브라우저 자료를 지우면 사라지므로
-   파일로 빼 두는 길을 열어 둔다. */
+/* ── 백업 / 복원 ── */
 function wBackup(){
   if(!WO.length){ wMsg('백업할 기록이 없습니다.',1); return; }
   const blob=new Blob([JSON.stringify({v:1,at:new Date().toISOString(),rows:WO},null,1)],
@@ -328,8 +315,9 @@ async function wRestore(inp){
     rows.forEach(r=>{
       if(!r||!r.date||!r.maker)return;
       const id=r.id||wId();
-      const rec={id:id,date:r.date,maker:r.maker,proj:r.proj||'',kind:r.kind||'',
-                 text:r.text||'',qty:wNum(r.qty),wgt:wNum(r.wgt),at:r.at||new Date().toISOString()};
+      const rec={id:id,date:r.date,maker:r.maker,proj:r.proj||'',kind:r.kind||'소부재 가공',
+                 text:r.text||'',qty:wNum(r.qty),wgt:wNum(r.wgt),lines:wNum(r.lines),
+                 file:r.file||'',at:r.at||new Date().toISOString()};
       if(have.has(id)){ Object.assign(have.get(id),rec); upd++; } else { WO.push(rec); add++; }
     });
     const ok=await wStore();
@@ -340,8 +328,13 @@ async function wRestore(inp){
 }
 
 function wBoot(){
-  const d=document.getElementById('wDate');
+  const d=document.getElementById('oDate');
   if(d&&!d.value)d.value=wToday();
+  ['oMaker','oTopic','oDate'].forEach(id=>{
+    const e=document.getElementById(id);
+    if(e){ e.addEventListener('input',woPreview); e.addEventListener('change',woPreview); }
+  });
+  woPreview();
   wLoad();
 }
 try{ wBoot(); }catch(e){}

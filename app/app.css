@@ -605,3 +605,20 @@ tr.cp-new td{border-top:2px solid var(--line-2)}
 .tdy-n{flex-basis:100%;font-size:11.5px;font-weight:600;color:var(--text-3)}
 .stbl.tdy th.dcol{white-space:nowrap;font-variant-numeric:tabular-nums}
 .stbl.tdy th.dcol s{text-decoration:none;color:var(--text-3);font-weight:700;margin-left:5px}
+/* 소부재 발주 — 업체·주제·지시일 */
+.ordmeta{display:grid;grid-template-columns:1.1fr 1.7fr 150px;gap:12px 13px;
+  align-items:start;margin:14px 0 2px;padding:13px 14px;border:1px solid var(--line);
+  border-radius:var(--r-sm);background:var(--surface-2)}
+.ordmeta label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ordmeta .wl{font-size:11.5px;font-weight:700;color:var(--text-2);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.ordmeta .wl s{text-decoration:none;color:var(--text-3);font-weight:600;font-size:10.5px;margin-left:4px}
+.ordmeta input{width:100%;font-size:13px;background:var(--surface)}
+.ordname{grid-column:1/-1;display:flex;align-items:baseline;gap:9px;min-width:0;flex-wrap:wrap}
+.ordname .wmsg{flex-basis:100%;margin-top:2px}
+.ordname s{text-decoration:none;font-size:11px;font-weight:700;color:var(--text-3);
+  white-space:nowrap}
+.ordname b{font-size:12.5px;font-weight:700;color:var(--accent);word-break:break-all}
+.ordname b.dim{color:var(--text-3);font-weight:600}
+.wfile{margin-top:3px;font-size:11px;font-weight:600;color:var(--text-3);word-break:break-all}
+@media(max-width:900px){ .ordmeta{grid-template-columns:1fr} }
