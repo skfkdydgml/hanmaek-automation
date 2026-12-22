@@ -364,6 +364,9 @@ function resetSearch(key){
 
 /* ================= 엑셀 다운로드 ================= */
 
+/* '오늘' 은 반드시 로컬 달력으로 — toISOString 은 한국 새벽(00~09시)에 어제를 준다 */
+function todayLocal(){ const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function stamp(){
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());
@@ -636,7 +639,7 @@ function readChk(key,file,infoId){
       CHK[key]={rows:data,cols:names,map,sheet:sn,name:file.name};
 
       const tot=data.reduce((s,r)=>s+num(r[map.중량]),0);
-      const fd=fileDate(file.name), today=new Date().toISOString().slice(0,10);
+      const fd=fileDate(file.name), today=todayLocal();
       let dnote='';
       if(fd&&fd!==today)dnote='<br>🔴 <strong>이 작업일보는 '+fd+' 자입니다. 오늘('+today+')이 아닙니다.</strong> 최신 파일이 맞는지 확인하세요.';
       else if(fd)dnote='<br>오늘('+fd+') 자 작업일보입니다.';

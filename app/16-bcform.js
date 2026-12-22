@@ -25,7 +25,9 @@ function bcv(id){ const e=document.getElementById(id); return e?String(e.value).
 function bcnum(v){ const n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return isFinite(n)?n:0; }
 function bcEsc(s){ return String(s==null?'':s)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function bcToday(){ return (typeof wToday==='function')?wToday():new Date().toISOString().slice(0,10); }
+function bcToday(){ if(typeof wToday==='function')return wToday();
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
 function bcId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
 /* ── 화면 만들기 ── */

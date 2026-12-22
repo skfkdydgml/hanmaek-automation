@@ -40,10 +40,20 @@ function sTxt(v){ return String(v??'').trim(); }
 function sFmtT(t){ return t>=100?t.toFixed(0):t.toFixed(1); }
 function sEl(id,jk){ return document.getElementById(id+jk); }
 
-/* 엑셀 날짜(숫자·문자·Date) → YYYY-MM-DD, 아니면 '' */
+/* 엑셀 날짜(숫자·문자·Date) → YYYY-MM-DD, 아니면 ''
+   SheetJS 가 돌려주는 Date 는 ①달력값이 로컬 시각으로 들어 있고 ②초 단위 오차가 있다.
+   그래서 toISOString 을 그대로 쓰면 한국(UTC+9)에서는 12-22 자료가 12-21 로 하루 밀린다.
+   로컬 벽시계를 UTC 축에 올린 뒤, 자정 근처면 가장 가까운 자정으로 맞춰 달력 날짜를 되살린다.
+   (시각이 진짜로 들어 있는 칸은 그날 날짜를 그대로 쓴다) */
 function sDate(v){
   if(v===null||v===undefined||v==='')return '';
-  if(v instanceof Date)return isNaN(v)?'':v.toISOString().slice(0,10);
+  if(v instanceof Date){
+    if(isNaN(v))return '';
+    const DAY=86400000, t=v.getTime()-v.getTimezoneOffset()*60000;
+    const r=((t%DAY)+DAY)%DAY, near=120000;
+    const k=(r<near||r>DAY-near)?Math.round(t/DAY)*DAY:Math.floor(t/DAY)*DAY;
+    return new Date(k).toISOString().slice(0,10);
+  }
   if(typeof v==='number'){
     if(v<20000||v>80000)return '';
     const d=new Date(Date.UTC(1899,11,30)+v*86400000);
