@@ -525,9 +525,9 @@ function sToday(g,base){
     +'<th class="l dcol">'+lbl+' <s>'+dshort+'</s></th>'
     +NM.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>';
   keys.forEach(k=>{
-    h+='<tr><td class="l"><b>'+cut(k,30)+'</b></td>'+T.by.get(k).map(sTdCell).join('')+'</tr>';
+    h+='<tr><td class="l"><b>'+cut(k,30)+'</b></td>'+T.by.get(k).map(c=>sTdCell(c)).join('')+'</tr>';
   });
-  h+='<tr class="sumrow"><td class="l"><b>합계</b></td>'+T.tot.map(sTdCell).join('')+'</tr>'
+  h+='<tr class="sumrow"><td class="l"><b>합계</b></td>'+T.tot.map(c=>sTdCell(c)).join('')+'</tr>'
     +'</tbody></table></div>';
   return h;
 }
