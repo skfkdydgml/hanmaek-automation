@@ -69,7 +69,10 @@ function wFill(id,arr,keep){
 function wLists(){
   wFill('wMakerL',wUniq('maker'));
   wFill('wTopicL',wUniq('text'));
-  wFill('fKind',wUniq('kind'),true);
+  wFill('wNoL',  wUniq('no'));
+  wFill('wProjL',wUniq('proj'));
+  wFill('fKind', wUniq('kind'),true);
+  wFill('fProjF',wUniq('proj'),true);
 }
 
 /* ── 파일명 = 업체_주제_날짜 ──
@@ -80,24 +83,33 @@ function wSafe(s){
 }
 function woMeta(){
   const g=id=>{ const e=document.getElementById(id); return e?e.value:''; };
-  return { maker:wSafe(g('oMaker')), topic:wSafe(g('oTopic')), date:g('oDate')||wToday() };
+  return { no:wSafe(g('oNo')), proj:wSafe(g('oProj')), topic:wSafe(g('oTopic')),
+           maker:wSafe(g('oMaker')), date:g('oDate')||wToday() };
 }
+/* 수주번호_공사명_주제_(업체명)_날짜 — 빈 칸은 빠지고 밑줄도 겹치지 않는다 */
 function woName(m){
   const d=(m.date||wToday()).replace(/-/g,'');
-  return [m.maker, m.topic||'소부재발주', d].filter(Boolean).join('_')+'.xlsx';
+  return [m.no, m.proj, m.topic, m.maker?'('+m.maker+')':'', d]
+    .filter(Boolean).join('_')+'.xlsx';
 }
 function woPreview(){
   const el=document.getElementById('oName'); if(!el)return;
   const m=woMeta();
   el.textContent = m.maker ? woName(m) : '업체명을 적으면 파일명이 만들어집니다';
   el.className = m.maker ? '' : 'dim';
+  const hint=document.getElementById('oHint');
+  if(hint){
+    const miss=[['수주번호',m.no],['공사명',m.proj],['주제',m.topic]]
+      .filter(x=>!x[1]).map(x=>x[0]);
+    hint.textContent = (m.maker&&miss.length) ? '비어 있어 빠짐 — '+miss.join(' · ') : '';
+  }
 }
 
 /* 발주 양식을 받은 직후 호출된다. 사람이 적는 값은 업체·주제뿐이고
    수량·중량·행수는 방금 내보낸 표에서 그대로 가져오므로 손으로 틀릴 일이 없다. */
 async function woLog(m,fname,stat){
   const rd=(v,n)=>Math.round(((v||0)+Number.EPSILON)*Math.pow(10,n))/Math.pow(10,n);
-  const rec={ id:wId(), date:m.date, maker:m.maker, proj:'',
+  const rec={ id:wId(), date:m.date, maker:m.maker, no:m.no||'', proj:m.proj||'',
               kind:'소부재 가공', text:m.topic||'소부재 발주',
               qty:rd(stat&&stat.qty,2), wgt:rd(stat&&stat.wgt,2), lines:(stat&&stat.lines)||0,
               file:fname, at:new Date().toISOString() };
@@ -147,13 +159,13 @@ function wPass(r,q,pj,kd,R){
   if(kd&&r.kind!==kd)return false;
   if(R.from&&r.date<R.from)return false;
   if(R.to&&r.date>R.to)return false;
-  if(q){ const hay=[r.date,r.maker,r.proj,r.kind,r.text,r.file].join(' ').toLowerCase();
+  if(q){ const hay=[r.date,r.maker,r.no,r.proj,r.kind,r.text,r.file].join(' ').toLowerCase();
          if(hay.indexOf(q)<0)return false; }
   return true;
 }
 function wFiltered(){
   const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
-  const q=g('fQ').toLowerCase(), pj=g('fProj'), kd=g('fKind'), R=wRange();
+  const q=g('fQ').toLowerCase(), pj=g('fProjF'), kd=g('fKind'), R=wRange();
   return WO.filter(r=>WMK&&r.maker!==WMK?false:wPass(r,q,pj,kd,R))
     .sort((a,b)=>(b.date<a.date?-1:b.date>a.date?1:0)||(b.at<a.at?-1:1));
 }
@@ -171,7 +183,7 @@ function wPick(mk){ WMK=(WMK===mk?'':mk); wRender(); }
 function wChips(){
   const box=document.getElementById('wChips'); if(!box)return;
   const g=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
-  const q=g('fQ').toLowerCase(), pj=g('fProj'), kd=g('fKind'), R=wRange();
+  const q=g('fQ').toLowerCase(), pj=g('fProjF'), kd=g('fKind'), R=wRange();
   const base=WO.filter(r=>wPass(r,q,pj,kd,R));
   const m=new Map();
   base.forEach(r=>{ const o=m.get(r.maker)||{n:0,last:''};
@@ -198,8 +210,9 @@ function wRowHtml(r,showMaker){
     +'<div class="wdt">'+yr+'<b>'+r.date.slice(5)+'</b><i>'+dw+'</i><u>'+wAgo(r.date)+'</u></div>'
     +'<div class="wbody"><div class="wtop">'
       +(showMaker?'<b>'+wEsc(r.maker)+'</b>':'')
-      +(r.kind?'<i class="wk">'+wEsc(r.kind)+'</i>':'')
+      +(r.no?'<i class="wn">'+wEsc(r.no)+'</i>':'')
       +(r.proj?'<i class="wp">'+wEsc(r.proj)+'</i>':'')
+      +(r.kind?'<i class="wk">'+wEsc(r.kind)+'</i>':'')
       +(meta.length?'<span class="wm">'+meta.join(' · ')+'</span>':'')
       +'<span class="wact">'
       +'<button type="button" onclick="wEditTopic(\''+r.id+'\')">주제 수정</button>'
@@ -272,10 +285,10 @@ function wRender(){
 function wExport(){
   const list=wFiltered();
   if(!list.length){ wMsg('내보낼 기록이 없습니다.',1); return; }
-  const aoa=[['지시일','요일','업체','공사','구분','주제','수량(개)','중량(kg)','행수','보낸 파일명','기록 시각']];
+  const aoa=[['지시일','요일','수주번호','공사명','주제','업체','구분','수량(개)','중량(kg)','행수','보낸 파일명','기록 시각']];
   list.forEach(r=>{
     const d=new Date(r.date+'T00:00:00');
-    aoa.push([r.date, isNaN(d)?'':WDOW[d.getDay()], r.maker, r.proj, r.kind, r.text,
+    aoa.push([r.date, isNaN(d)?'':WDOW[d.getDay()], r.no||'', r.proj||'', r.text, r.maker, r.kind,
               r.qty||'', r.wgt||'', r.lines||'', r.file||'',
               (r.at||'').replace('T',' ').slice(0,16)]);
   });
@@ -285,8 +298,8 @@ function wExport(){
             : R.to   ? '~'+dd(R.to)
             : wToday().replace(/-/g,'');
   saveBookMulti({ file:'작업지시_기록_'+tag+'.xlsx',
-    sheets:[{ name:'작업지시', aoa:aoa, widths:[12,6,14,16,14,34,10,12,8,46,17],
-              lastColIdx:10, freezeRow:1, filterRef:'A1:K'+aoa.length }] });
+    sheets:[{ name:'작업지시', aoa:aoa, widths:[12,6,12,18,34,14,12,10,12,8,52,17],
+              lastColIdx:11, freezeRow:1, filterRef:'A1:L'+aoa.length }] });
   wMsg(list.length+'건을 엑셀로 내려받았습니다.');
 }
 
@@ -315,7 +328,7 @@ async function wRestore(inp){
     rows.forEach(r=>{
       if(!r||!r.date||!r.maker)return;
       const id=r.id||wId();
-      const rec={id:id,date:r.date,maker:r.maker,proj:r.proj||'',kind:r.kind||'소부재 가공',
+      const rec={id:id,date:r.date,maker:r.maker,no:r.no||'',proj:r.proj||'',kind:r.kind||'소부재 가공',
                  text:r.text||'',qty:wNum(r.qty),wgt:wNum(r.wgt),lines:wNum(r.lines),
                  file:r.file||'',at:r.at||new Date().toISOString()};
       if(have.has(id)){ Object.assign(have.get(id),rec); upd++; } else { WO.push(rec); add++; }
@@ -330,7 +343,7 @@ async function wRestore(inp){
 function wBoot(){
   const d=document.getElementById('oDate');
   if(d&&!d.value)d.value=wToday();
-  ['oMaker','oTopic','oDate'].forEach(id=>{
+  ['oNo','oProj','oTopic','oMaker','oDate'].forEach(id=>{
     const e=document.getElementById(id);
     if(e){ e.addEventListener('input',woPreview); e.addEventListener('change',woPreview); }
   });

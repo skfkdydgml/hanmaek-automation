@@ -363,14 +363,22 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
       <input type="text" id="qRmk-main" placeholder="비고 (REMARK)" oninput="render('main')">
     </div>
     <div class="ordmeta">
+      <label><span class="wl">수주번호</span>
+        <input id="oNo" list="wNoL" placeholder="예: 26-106" autocomplete="off">
+        <datalist id="wNoL"></datalist></label>
+      <label><span class="wl">공사명</span>
+        <input id="oProj" list="wProjL" placeholder="예: P5 대기방지" autocomplete="off">
+        <datalist id="wProjL"></datalist></label>
+      <label><span class="wl">주제</span>
+        <input id="oTopic" list="wTopicL" placeholder="예: FN3 2절주 소부재" autocomplete="off">
+        <datalist id="wTopicL"></datalist></label>
       <label><span class="wl">업체</span>
         <input id="oMaker" list="wMakerL" placeholder="업체명" autocomplete="off">
         <datalist id="wMakerL"></datalist></label>
-      <label><span class="wl">주제 <s>파일 제목에 들어갑니다</s></span>
-        <input id="oTopic" list="wTopicL" placeholder="예: FN3 2절주 소부재" autocomplete="off">
-        <datalist id="wTopicL"></datalist></label>
       <label><span class="wl">지시일</span><input type="date" id="oDate"></label>
-      <div class="ordname"><s>파일명</s><b id="oName">—</b><span id="wMsg" class="wmsg"></span></div>
+      <div class="ordname"><s>파일명</s><b id="oName">—</b>
+        <span id="oHint" class="ohint"></span>
+        <span id="wMsg" class="wmsg"></span></div>
     </div>
     <div class="btns">
       <button class="btn btn-gray" id="agg-main" onclick="toggleAgg('main')">집계 OFF</button>
@@ -386,8 +394,9 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
     <p class="desc">위에서 <strong>소부재 발주 양식을 받을 때마다</strong> 업체·주제·수량·중량이 자동으로 여기에 쌓입니다.
       따로 적으실 것은 없습니다. 기록은 이 브라우저 안에만 저장되니 가끔 백업을 받아 두세요.</p>
     <div class="wbar">
-      <input id="fQ" class="wq" placeholder="주제·업체·파일명에서 찾기" oninput="wRender()">
+      <input id="fQ" class="wq" placeholder="수주번호·공사명·주제·업체·파일명에서 찾기" oninput="wRender()">
       <select id="fKind" data-all="구분 전체" onchange="wRender()"></select>
+      <select id="fProjF" data-all="공사 전체" onchange="wRender()"></select>
       <span class="wrange">
         <input type="date" id="fFrom" title="시작일" onchange="wRender()">
         <s>~</s>
