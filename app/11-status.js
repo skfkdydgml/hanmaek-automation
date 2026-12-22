@@ -423,6 +423,83 @@ function sOpen(jk,id){ SOPEN=(SOPEN===id?'':id); sRender(jk); }
 function sSetPart(jk,n){ SPART[jk]=n; SOPEN=''; sRender(jk); }
 
 /* ---------------- 그리기 ---------------- */
+/* ───── 금일(기준일) 공정별 실적 ─────
+   «오늘 무엇이 얼마나 넘어갔나» 는 누적 진도와 다른 질문이다.
+   기준일에 날짜가 찍힌 줄만 세고, 그 아래에 유니트별로 쪼개 보여준다. */
+function sTodayCalc(g,base){
+  const N=g.names.length;
+  const tot=Array.from({length:N},()=>({q:0,w:0}));
+  const by=new Map();
+  if(!base)return {tot:tot,by:by,any:false,dim:'unit'};
+  /* 유니트가 둘 이상이면 유니트로, 아니면 업체로 쪼갠다 */
+  const us=new Set(); g.rows.forEach(r=>us.add(r.unit));
+  const dim = us.size>1 ? 'unit' : 'maker';
+  let any=false;
+  g.rows.forEach(r=>{
+    for(let i=0;i<N;i++){
+      if(r.st[i]!==base)continue;
+      any=true;
+      tot[i].q+=r.qty; tot[i].w+=r.wgt;
+      const k=r[dim];
+      if(!by.has(k))by.set(k,Array.from({length:N},()=>({q:0,w:0})));
+      const c=by.get(k)[i]; c.q+=r.qty; c.w+=r.wgt;
+    }
+  });
+  return {tot:tot,by:by,any:any,dim:dim};
+}
+function sTdCell(c){
+  if(!c||(!c.q&&!c.w))return '<td class="tdyc zero">—</td>';
+  return '<td class="tdyc"><b>'+c.q.toLocaleString()+'</b><s>개</s>'
+    +'<i>'+sFmtT(c.w/1000)+' t</i></td>';
+}
+/* «금일» 은 이 동의 마지막 기록일로 잡는다.
+   공사 공통 기준일(가장 늦은 동의 날짜)로 재면, 기록이 하루라도 뜸한 동은
+   늘 «실적 없음» 으로 나와 아무 쓸모가 없다. 쓴 날짜는 표에 적어 둔다. */
+const SDOW=['일','월','화','수','목','금','토'];
+function sDowTxt(d){
+  const x=new Date(d+'T00:00:00');
+  return isNaN(x)?'':' ('+SDOW[x.getDay()]+')';
+}
+/* 날짜가 이 표의 전부다. 제목 옆 작은 글씨가 아니라 눈에 먼저 들어오게 세운다. */
+function sDayHead(title,day,note,sub){
+  return '<div class="tdy-h"><div class="tdy-t">'+title
+    +(sub?'<em>'+sub+'</em>':'')+'</div>'
+    +'<div class="tdy-d"><b>'+(day||'—')+'</b><s>'+sDowTxt(day).trim()+'</s></div>'
+    +(note?'<div class="tdy-n">'+note+'</div>':'')+'</div>';
+}
+function sToday(g,base){
+  const NM=g.names, N=NM.length;
+  const day=g.base||base;
+  const T=sTodayCalc(g,day);
+  const note = (day&&base&&day!==base)
+    ? '이 동의 마지막 기록일입니다 · 공사 기준일 '+base+' 보다 '+sDays(day,base)+'일 앞섭니다'
+    : '이 날짜로 기록된 것만 셉니다';
+  const head=sDayHead('금일 공정별 물량',day,note,'');
+  if(!T.any){
+    return head+'<div class="tdy-none">'+(day||'—')+sDowTxt(day)+' 에 이 동에서 넘어간 물량이 없습니다.</div>';
+  }
+  const dshort=(day||'').slice(5)+sDowTxt(day);
+  let h=head+'<div class="table-wrap"><table class="stbl tdy"><thead><tr>'
+    +'<th class="l dcol">'+dshort+' 실적</th>'
+    +NM.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody><tr><td class="l"><b>전체</b></td>'
+    +T.tot.map(sTdCell).join('')+'</tr></tbody></table></div>';
+
+  const lbl = T.dim==='unit' ? '유니트' : '업체';
+  const keys=[...T.by.keys()].sort((a,b)=>{
+    const wa=T.by.get(a).reduce((x,c)=>x+c.w,0), wb=T.by.get(b).reduce((x,c)=>x+c.w,0);
+    return wb-wa; });
+  h+=sDayHead('금일 공정별 물량 세부내역',day,'',lbl+'별')
+    +'<div class="table-wrap"><table class="stbl tdy"><thead><tr>'
+    +'<th class="l dcol">'+lbl+' <s>'+dshort+'</s></th>'
+    +NM.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>';
+  keys.forEach(k=>{
+    h+='<tr><td class="l"><b>'+cut(k,30)+'</b></td>'+T.by.get(k).map(sTdCell).join('')+'</tr>';
+  });
+  h+='<tr class="sumrow"><td class="l"><b>합계</b></td>'+T.tot.map(sTdCell).join('')+'</tr>'
+    +'</tbody></table></div>';
+  return h;
+}
+
 function sRender(jk){
   const host=sEl('sBody',jk), top=sEl('sTop',jk), pbox=sEl('sParts',jk);
   if(!host)return;
@@ -460,6 +537,7 @@ function sRender(jk){
   host.innerHTML='<div class="panel"><h2>'+g.part+'</h2>'
     +'<p class="desc">'+cut(g.file,80)+' · 마지막 기록일 '+(g.base||'—')
     +(g.prevDate?' · 전일 비교 '+g.prevDate:' · 전일 자료 없음 (내일 또 올리시면 하루치 진행분이 나옵니다)')+'</p>'
+    +sToday(g,base)
     +sTable(jk,g,SPART[jk],'unit','유니트별 공정 진도',base)
     +sTable(jk,g,SPART[jk],'maker','업체별 공정 진도',base)
     +sTable(jk,g,SPART[jk],'kind','부재 종류별 공정 진도',base)

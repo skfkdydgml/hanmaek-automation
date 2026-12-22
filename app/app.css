@@ -582,3 +582,26 @@ tr.cp-new td{border-top:2px solid var(--line-2)}
 .wrange #fClr{border:0;background:transparent;padding:0 4px;font-size:15px;line-height:1;
   color:var(--text-3);visibility:hidden}
 .wrange #fClr:hover{color:var(--err)}
+/* ── 금일 공정별 물량 ── */
+.stbl.tdy td.tdyc{text-align:center;white-space:nowrap;padding:9px 8px}
+.stbl.tdy td.tdyc b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;
+  letter-spacing:-.4px}
+.stbl.tdy td.tdyc s{text-decoration:none;font-size:11px;font-weight:700;color:var(--text-3);
+  margin-left:2px}
+.stbl.tdy td.tdyc i{display:block;font-style:normal;font-size:11.5px;font-weight:700;
+  color:var(--text-3);margin-top:1px;font-variant-numeric:tabular-nums}
+.stbl.tdy td.tdyc.zero{color:var(--text-3);font-weight:700;opacity:.5}
+.tdy-none{font-size:12.5px;color:var(--text-3);font-weight:600;
+  padding:13px 14px;border:1px dashed var(--line-2);border-radius:var(--r-sm)}
+.sub-h small{font-size:11.5px;font-weight:600;color:var(--text-3);margin-left:9px}
+/* 금일 표 머리 — 날짜를 제목보다 먼저 보이게 */
+.tdy-h{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;margin:20px 0 9px}
+.tdy-t{font-size:14.5px;font-weight:800;color:var(--text)}
+.tdy-t em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--text-3);margin-left:8px}
+.tdy-d{display:inline-flex;align-items:baseline;gap:5px;padding:3px 12px;border-radius:999px;
+  background:var(--accent);color:var(--on-accent,#fff)}
+.tdy-d b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.tdy-d s{text-decoration:none;font-size:11.5px;font-weight:700;opacity:.85}
+.tdy-n{flex-basis:100%;font-size:11.5px;font-weight:600;color:var(--text-3)}
+.stbl.tdy th.dcol{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stbl.tdy th.dcol s{text-decoration:none;color:var(--text-3);font-weight:700;margin-left:5px}
