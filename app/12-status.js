@@ -88,7 +88,7 @@ async function sPick(jk,files){
   if(SBUSY)return alert('읽는 중입니다.');
   const want=SJOBS[jk].kind, msg=sEl('sMsg',jk);
   SBUSY=true; msg.style.display='block'; msg.className='file-info';
-  const added=[];
+  const added=[]; let wiped=false;
   for(const f of [...files]){
     msg.innerHTML='읽는 중 — '+cut(f.name,60)+' …';
     await new Promise(r=>setTimeout(r,20));
@@ -99,6 +99,14 @@ async function sPick(jk,files){
       if(kind!==want)throw new Error(
         kind==='daeki' ? '이건 대기방지 CHECK LIST 입니다. 「P5 대기방지」 쪽에 올려 주세요.'
                        : '이건 ST 작업일보 입니다. 「P5 FAB ST-2」 쪽에 올려 주세요.');
+      /* ST 작업일보는 한 장이 그 공사 전체(모든 절)를 담는다. 새로 올리면
+         앞서 만들어 둔 절 묶음을 모두 걷어내야 한다 — 그러지 않으면 절 이름이
+         바뀌거나 절이 빠졌을 때 옛 탭이 그대로 남아 중복으로 보인다.
+         대기방지 CHECK LIST 는 한 장이 한 동이므로 그 동만 바뀐다. */
+      if(kind==='st2'&&!wiped){
+        Object.keys(WSTAT).forEach(k=>{ if(WSTAT[k].jk===jk&&WSTAT[k].kind==='st2')delete WSTAT[k]; });
+        SPART[jk]=''; wiped=true;
+      }
       const M=SMAP[kind];
       const aoa=XLSX.utils.sheet_to_json(wb.Sheets[M.sheet],{header:1,raw:true,defval:null,blankrows:true});
       /* 묶음은 '구분 절주'(ST-1 3-1절, ST-2 1-2절 …) 마다 하나씩 만든다.
@@ -174,7 +182,15 @@ async function sLoad(){
   if(!c||!c.groups)return false;
   if((Date.now()-(c.at||0))/86400000>SKEEP){ try{ await dbSet(SCACHE,null); }catch(_){} return false; }
   SSAVED=c.at||0;
-  Object.entries(c.groups).forEach(([k,v])=>{ if(v&&v.jk)WSTAT[k]=v; });
+  /* 묵은 보관본 걸러내기 — 예전에는 ST 작업일보 묶음 이름이 'ST-2 2-2절' 꼴이었고
+     ST-1 까지 들어 있었다. 그대로 되살리면 새 이름('2-2절')과 나란히 떠서
+     탭이 중복된다. 옛 이름은 버리고, 다음에 일보를 올리면 새로 채워진다. */
+  let dropped=0;
+  Object.entries(c.groups).forEach(([k,v])=>{
+    if(!v||!v.jk)return;
+    if(v.kind==='st2'&&/^ST-/.test(v.part||'')){ dropped++; return; }
+    WSTAT[k]=v; });
+  if(dropped)sStore();
   return Object.keys(WSTAT).length>0;
 }
 function sKeptBar(jk){
