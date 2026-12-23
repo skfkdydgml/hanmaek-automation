@@ -699,6 +699,19 @@ table.stbl table.dtbl th, table.dtbl th{padding:0 9px 7px}
 @media(max-width:1200px){ .bcgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media(max-width:820px){ .bcgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
+/* 진도표 첫 칸 — 이름 아래에 '맡은 곳 | 세부구간' 을 한 줄씩.
+   두 칸 격자로 깔아 세부구간 시작점이 줄마다 똑같이 맞는다. */
+.usub{display:grid;grid-template-columns:max-content minmax(0,1fr);
+  gap:3px 14px;margin-top:8px}
+.usub-r{display:contents}
+.usub-r b{font-size:11px;font-weight:700;color:var(--text-2);
+  line-height:1.55;letter-spacing:-.01em;white-space:nowrap}
+.usub-r i{font-size:11px;font-style:normal;font-weight:500;color:var(--text-3);
+  line-height:1.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.usub-r.more{display:block;grid-column:1/-1;font-size:11px;font-weight:600;
+  color:var(--text-3);margin-top:1px}
+table.stbl td.l{min-width:240px}
+
 /* ── 업무 현황 : 색은 쓰지 않고 간격만 벌려 구역을 나눈다 ── */
 #page-status .sub-h,
 #page-status .tdy-h{margin:56px 0 12px}

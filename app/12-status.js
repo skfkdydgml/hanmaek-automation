@@ -22,12 +22,12 @@ const SJOBS={
    (도면출도·포장은 날짜가 아니라 기성/메모라 뺀다). */
 const SMAP={
   daeki:{ sheet:'P5-MAIN(CHECK LIST)', first:5, key:7,
-          maker:33, kind:6, mark:7, spec:9, len:10, qty:11, wgt:12, unit:4,
+          maker:33, kind:6, mark:7, spec:9, len:10, qty:11, wgt:12, unit:4, sub:5,
           /* 1차가공 AK · 취부 AN · 제작 AQ · 검사 AT · 하도 AX · 상도 BC · 출하 BJ */
           names:['1차가공','취부','제작','검사','하도','상도','출하'],
           steps:[36,39,42,45,49,54,61] },
   st2  :{ sheet:'Check list', first:4, key:11,
-          maker:3, kind:10, mark:11, spec:12, len:13, qty:14, wgt:15, unit:-1,
+          maker:3, kind:10, mark:11, spec:12, len:13, qty:14, wgt:15, unit:-1, sub:-1,
           /* 1차가공 V · 제관취부 Y · 주철골(용접)=제작 AB · 도장 AI · 출고 AL
              커버(용접)은 주철골과 같은 날짜가 들어가므로 따로 세지 않고,
              쇼트·하도·상도는 '도장' 하나로 합친다 */
@@ -125,7 +125,9 @@ async function sPick(jk,files){
         const mkk=sTxt(r[M.mark]);
         let un = M.unit>=0 ? sTxt(r[M.unit]) : mkk.split('-')[0];
         if(!un||/^[*\-]$/.test(un))un='(유니트 없음)';
-        G.rows.push({ unit:un, maker:(!mk||/^[*\-]$/.test(mk))?'(업체 없음)':mk,
+        let sb = (M.sub>=0) ? sTxt(r[M.sub]) : '';
+        if(/^[*\-]$/.test(sb))sb='';
+        G.rows.push({ unit:un, sub:sb, maker:(!mk||/^[*\-]$/.test(mk))?'(업체 없음)':mk,
                     kind :(!kd||/^[*\-]$/.test(kd))?'(종류 없음)':kd,
                     mark:mkk, spec:sTxt(r[M.spec]), len:sNum(r[M.len]),
                     qty:q0, wgt:w0, st:st });
@@ -315,6 +317,31 @@ function sMakers(o){
   o.rows.forEach(r=>m.set(r.maker,(m.get(r.maker)||0)+r.wgt));
   return [...m.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
 }
+/* 한 묶음 안을 key(업체 또는 유니트)로 다시 나누고, 각자 맡은 세부구간을 붙인다.
+   유니트별 표에서는 '업체 — 세부구간', 업체별 표에서는 '유니트 — 세부구간'.
+   둘 다 중량이 많은 순. 세부구간이 없는 양식(ST 작업일보)은 이름만 나온다. */
+function sPair(o,key){
+  const m=new Map();
+  o.rows.forEach(r=>{
+    const k=r[key]||'(없음)';
+    if(!m.has(k))m.set(k,{w:0,sub:new Map()});
+    const e=m.get(k); e.w+=r.wgt;
+    if(r.sub)e.sub.set(r.sub,(e.sub.get(r.sub)||0)+r.wgt);
+  });
+  /* 유니트를 늘어놓을 때는 이름 차례(FN1·FN2…), 업체는 중량 많은 순 */
+  const ord = key==='unit' ? (a,b)=>sNat(a[0],b[0]) : (a,b)=>b[1].w-a[1].w;
+  return [...m.entries()].sort(ord).map(([k,e])=>({
+    name:k, subs:[...e.sub.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]) }));
+}
+const SPMAX=6, SPSUB=4;          /* 너무 길어지지 않게 자른다 */
+function sPairHtml(list){
+  if(!list.length)return '';
+  const row=v=>'<span class="usub-r"><b>'+cut(v.name,18)+'</b><i>'
+    +(v.subs.length?cut(v.subs.slice(0,SPSUB).join(' · '),52)
+      +(v.subs.length>SPSUB?' +'+(v.subs.length-SPSUB):'') : '')+'</i></span>';
+  return '<span class="usub">'+list.slice(0,SPMAX).map(row).join('')
+    +(list.length>SPMAX?'<span class="usub-r more">그 밖 '+(list.length-SPMAX)+'곳</span>':'')+'</span>';
+}
 
 function sTable(jk,g,gname,by,title,base){
   const NM=g.names, N=NM.length;
@@ -328,7 +355,8 @@ function sTable(jk,g,gname,by,title,base){
     +NM.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>';
   keys.forEach(k=>{
     const o=m.get(k);
-    const sub = by==='unit' ? '<span class="umk">'+cut(sMakers(o).join(', '),70)+'</span>' : '';
+    const sub = by==='unit'  ? sPairHtml(sPair(o,'maker'))
+              : by==='maker' ? sPairHtml(sPair(o,'unit')) : '';
     h+='<tr><td class="l"><b>'+cut(k,40)+'</b>'+sub+'</td>'
       +'<td class="tot">'+o.q.toLocaleString()+'개<br><s>'+sFmtT(o.w/1000)+' t</s></td>'
       +NM.map((s,i)=>sCell(jk,g,o,i,gname,by,k)).join('')+'</tr>';
