@@ -14,7 +14,7 @@ const BCL={
   use  : ['현장출하','제작장 이동','도장장 이동','HOLE가공','부재 이동'],
   item : ['BEAM','GIRDER','COLUMN','ANGLE','CHANNEL','PLATE','POST','HANDRAIL','BRACE'],
   firm : ['삼진물류','안국운수','현대글로빌','서진물류'],
-  place: ['화성한맥','야적장','EY기공','하나산업','JY스틸','코스모플랜트','모리E&C','성진','웅진']
+  place: ['화성한맥','현장','야적장','EY기공','하나산업','JY스틸','코스모플랜트','모리E&C','성진','웅진']
 };
 const BCUW=new Array(BCN).fill(0);   /* 줄별 단중(kg) — 수량을 바꾸면 중량을 다시 센다 */
 let BCPICK=-1;                       /* 검색창을 연 줄 */

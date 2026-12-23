@@ -96,16 +96,25 @@ async function sPick(jk,files){
                        : '이건 ST 작업일보 입니다. 「P5 FAB ST-2」 쪽에 올려 주세요.');
       const M=SMAP[kind];
       const aoa=XLSX.utils.sheet_to_json(wb.Sheets[M.sheet],{header:1,raw:true,defval:null,blankrows:true});
-      const rows=[]; let base='';
+      /* 묶음은 '구분 절주'(ST-1 3-1절, ST-2 1-2절 …) 마다 하나씩 만든다.
+         예전에는 'ST-2 2-2절' 만 읽도록 박혀 있어 나머지 절이 통째로 빠졌다. */
+      const groups=new Map(); const dPart=(kind==='daeki')?sPartOf(aoa):'';
       for(let i=M.first;i<aoa.length;i++){
         const r=aoa[i]||[], kv=sTxt(r[M.key]);
         if(!kv)continue;
         /* 시트에 끼어 있는 합계 줄 거르기 — 글자 칸이 전부 '*' 이고 숫자 칸에만 총계가 들어 있다 */
         if(/^[*\-\s]+$/.test(kv))continue;
         if(/^(합계|소계|총계|계|TOTAL|SUM)$/i.test(kv))continue;
-        if(kind==='st2'&&(sTxt(r[1])!=='ST-2'||sTxt(r[2])!=='2-2절'))continue;
+        let gkey=dPart;
+        if(kind==='st2'){
+          const g1=sTxt(r[1]), g2=sTxt(r[2]);
+          if(!g1||/^[*\-]$/.test(g1))continue;          /* 구분 없는 줄은 자료가 아니다 */
+          gkey=(g1+(g2&&!/^[*\-]$/.test(g2)?' '+g2:'')).trim();
+        }
+        if(!groups.has(gkey))groups.set(gkey,{rows:[],base:''});
+        const G=groups.get(gkey);
         const st=M.steps.map(c=>sDate(r[c]));
-        st.forEach(d=>{ if(d&&d>base)base=d; });
+        st.forEach(d=>{ if(d&&d>G.base)G.base=d; });
         const mk=sTxt(r[M.maker]), kd=sTxt(r[M.kind]), qv=r[M.qty];
         /* 수량이 비어 있으면 1장으로 본다. 수량·중량이 둘 다 0 인 빈 줄은 아예 뺀다
            — 물량이 없어 합계엔 영향이 없고 멈춤 목록만 더럽힌다. */
@@ -116,18 +125,20 @@ async function sPick(jk,files){
         const mkk=sTxt(r[M.mark]);
         let un = M.unit>=0 ? sTxt(r[M.unit]) : mkk.split('-')[0];
         if(!un||/^[*\-]$/.test(un))un='(유니트 없음)';
-        rows.push({ unit:un, maker:(!mk||/^[*\-]$/.test(mk))?'(업체 없음)':mk,
+        G.rows.push({ unit:un, maker:(!mk||/^[*\-]$/.test(mk))?'(업체 없음)':mk,
                     kind :(!kd||/^[*\-]$/.test(kd))?'(종류 없음)':kd,
                     mark:mkk, spec:sTxt(r[M.spec]), len:sNum(r[M.len]),
                     qty:q0, wgt:w0, st:st });
       }
-      if(!rows.length)throw new Error('가져올 줄이 없습니다.');
-      const part = kind==='daeki' ? sPartOf(aoa) : 'ST-2 2-2절';
-      const name = SJOBS[jk].title+' · '+part;
-      WSTAT[name]={jk:jk,job:SJOBS[jk].title,part:part,names:M.names,
-                   rows:rows,base:base,file:f.name,kind:kind};
-      added.push(part+' '+rows.length.toLocaleString()+'행');
-      await sSnap(name);
+      if(!groups.size)throw new Error('가져올 줄이 없습니다.');
+      for(const [part,G] of groups){
+        if(!G.rows.length)continue;
+        const name = SJOBS[jk].title+' · '+part;
+        WSTAT[name]={jk:jk,job:SJOBS[jk].title,part:part,names:M.names,
+                     rows:G.rows,base:G.base,file:f.name,kind:kind};
+        added.push(part+' '+G.rows.length.toLocaleString()+'행');
+        await sSnap(name);
+      }
     }catch(e){
       msg.className='file-info err';
       msg.innerHTML='<strong>'+cut(f.name,50)+'</strong> — '+cut((e&&e.message)||String(e),150);
