@@ -537,6 +537,19 @@ if(typeof XLSX==='undefined'){document.write('<scr'+'ipt src="./xlsx.full.min.js
         <label><span class="wl">차량대수</span><input id="bcCnt2" type="number" step="1" min="0" placeholder="1"></label>
         <label><span class="wl">사용목적</span><input id="bcUse" list="bcUseL" placeholder="현장출하" autocomplete="off"><datalist id="bcUseL"></datalist></label>
       </div>
+      <div class="bcgrid bcg4 bcveh" id="bcVeh2" hidden>
+        <label><span class="wl">차종 2</span><input id="bcCarB" list="bcCarL" placeholder="S T/R" autocomplete="off"></label>
+        <label><span class="wl">차량크기 2</span><input id="bcSizeB" list="bcSizeL" placeholder="25TON" autocomplete="off"></label>
+        <label><span class="wl">차량대수 2</span><input id="bcCntB" type="number" step="1" min="0" placeholder="1"></label>
+        <button type="button" class="bcveh-x" onclick="bcVehDel(2)">이 줄 지우기</button>
+      </div>
+      <div class="bcgrid bcg4 bcveh" id="bcVeh3" hidden>
+        <label><span class="wl">차종 3</span><input id="bcCarC" list="bcCarL" placeholder="CARGO" autocomplete="off"></label>
+        <label><span class="wl">차량크기 3</span><input id="bcSizeC" list="bcSizeL" placeholder="5TON" autocomplete="off"></label>
+        <label><span class="wl">차량대수 3</span><input id="bcCntC" type="number" step="1" min="0" placeholder="1"></label>
+        <button type="button" class="bcveh-x" onclick="bcVehDel(3)">이 줄 지우기</button>
+      </div>
+      <button type="button" class="bcveh-add" id="bcVehAdd" onclick="bcVehAdd()">+ 차량 줄 추가</button>
     </div>
 
     <div class="bcsec">

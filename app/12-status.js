@@ -289,6 +289,26 @@ function sCell(jk,g,o,i,gname,by,key){
     +(s.late?'<i class="lg">멈춤 '+s.late.toLocaleString()+'개</i>':'')+'</div></td>';
 }
 
+/* 유니트 이름 차례대로 — FN1 < FN2 < FN3 < FN10 < SN2. 글자와 숫자를 나눠 견준다.
+   '(유니트 없음)' 처럼 괄호로 시작하는 것은 늘 맨 뒤로 보낸다. */
+function sNat(a,b){
+  const A=String(a), B=String(b);
+  /* 차례 : 영문·숫자로 시작하는 이름(FN1·SN7) → 한글 이름(양중박스) → 괄호('(유니트 없음)') */
+  const rk=v=>/^[(（]/.test(v)?2:(/^[A-Za-z0-9]/.test(v)?0:1);
+  const ra=rk(A), rb=rk(B);
+  if(ra!==rb)return ra-rb;
+  const ax=A.match(/(\d+|\D+)/g)||[], bx=B.match(/(\d+|\D+)/g)||[];
+  for(let i=0;i<Math.max(ax.length,bx.length);i++){
+    const x=ax[i], y=bx[i];
+    if(x===undefined)return -1;
+    if(y===undefined)return 1;
+    const nx=/^\d+$/.test(x), ny=/^\d+$/.test(y);
+    if(nx&&ny){ const d=parseInt(x,10)-parseInt(y,10); if(d)return d; }
+    else { const d=x.localeCompare(y,'ko'); if(d)return d; }
+  }
+  return 0;
+}
+
 /* 한 유니트를 맡은 업체들 — 중량이 많은 순 */
 function sMakers(o){
   const m=new Map();
@@ -300,7 +320,8 @@ function sTable(jk,g,gname,by,title,base){
   const NM=g.names, N=NM.length;
   const m=sCalc(g.rows,by,base,sLateDays(jk),N);
   if(by==='unit'&&m.size<2)return '';            /* 유니트가 하나뿐이면 표를 내지 않는다 */
-  const keys=[...m.keys()].sort((a,b)=>m.get(b).w-m.get(a).w);
+  /* 유니트는 이름 차례대로(FN1·FN2·FN3…), 업체·종류는 중량 많은 순 */
+  const keys=[...m.keys()].sort(by==='unit'?sNat:(a,b)=>m.get(b).w-m.get(a).w);
   const head = by==='maker'?'협력업체':(by==='unit'?'유니트':'부재 종류');
   let h='<h3 class="sub-h">'+title+'</h3><div class="table-wrap"><table class="stbl"><thead><tr>'
     +'<th class="l">'+head+'</th><th style="width:104px">물량</th>'
@@ -605,7 +626,7 @@ function sRender(jk){
 function sRows(jk,g,by,base){
   const NM=g.names, N=NM.length;
   const m=sCalc(g.rows,by,base,sLateDays(jk),N);
-  const keys=[...m.keys()].sort((a,b)=>m.get(b).w-m.get(a).w);
+  const keys=[...m.keys()].sort(by==='unit'?sNat:(a,b)=>m.get(b).w-m.get(a).w);
   const head=by==='maker'?'협력업체':(by==='unit'?'유니트':'부재 종류');
   const h1=[head, by==='unit'?'담당 업체':'', '수량(개)','중량(t)'];
   const h2=['','',''  ,''];

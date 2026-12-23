@@ -723,6 +723,17 @@ table.stbl table.dtbl th, table.dtbl th{padding:0 9px 7px}
 .stbl.tdy th.dcol em{font-style:normal;font-size:10px;font-weight:600;color:var(--text-3);
   margin-left:8px}
 
+/* 차량 줄 더 적기 */
+.bcveh{margin-top:10px;align-items:end}
+.bcveh-x{align-self:end;height:38px;padding:0 12px;border:1px solid var(--line-2);
+  border-radius:8px;background:var(--surface);color:var(--text-3);
+  font-size:12.5px;font-weight:600;cursor:pointer}
+.bcveh-x:hover{border-color:var(--danger,#c0392b);color:var(--danger,#c0392b)}
+.bcveh-add{margin-top:10px;padding:7px 13px;border:1px dashed var(--line-2);
+  border-radius:8px;background:transparent;color:var(--text-2);
+  font-size:12.5px;font-weight:600;cursor:pointer}
+.bcveh-add:hover{border-color:var(--accent);color:var(--accent)}
+
 /* ── 배차신청서 : 입력칸을 세 묶음으로 ── */
 .bcsec{margin-top:16px;padding:14px 15px 15px;border:1px solid var(--line);
   border-radius:var(--r-sm);background:var(--surface-2)}

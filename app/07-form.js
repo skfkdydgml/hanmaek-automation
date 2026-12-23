@@ -97,9 +97,10 @@ function fxSheet1(rows,meta){
     }else tr+=fxCell(ref,FXS_TOT[i],null);
   }
   sd+=tr+'</row>';
-  const mg='<mergeCells count="4">'
-    +'<mergeCell ref="B1:D1"/><mergeCell ref="F1:I1"/>'
-    +'<mergeCell ref="B2:D2"/><mergeCell ref="F2:I2"/></mergeCells>';
+  /* 병합은 쓰지 않는다 — 표를 통째로 복사해 다른 곳에 붙일 때 엑셀이
+     '셀 크기가 같아야 한다'며 막는다. 1~2행 값은 옆 칸이 비어 있어
+     병합 없이도 글자가 그대로 흘러 보인다. */
+  const mg='';
   return {sd:sd,dim:'A1:'+fxL(FX_COLS.length)+tot,mg:mg,w:fxAuto(rows)};
 }
 

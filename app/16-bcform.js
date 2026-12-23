@@ -192,7 +192,7 @@ function bcForm(){
   }
   return { date:bcv('bcDate'), no:bcv('bcNo'), proj:bcv('bcProj'),
            from:bcv('bcFrom'), via:bcv('bcVia'), to:bcv('bcTo'),
-           car:bcv('bcCar'), size:bcv('bcSize'), cnt:bcnum(bcv('bcCnt2')),
+           car:bcv('bcCar'), size:bcv('bcSize'), cnt:bcnum(bcv('bcCnt2')), cars:bcCars(),
            use:bcv('bcUse'), rmk:bcv('bcRmk'), firm:bcv('bcFirm'), rows:rows };
 }
 async function bcStore(){
@@ -236,6 +236,7 @@ function bcNew(keepHead){
     ['bcNo','bcProj','bcCar','bcSize','bcCnt2','bcUse','bcRmk','bcFrom','bcVia','bcTo','bcFirm']
       .forEach(id=>{ const e=document.getElementById(id); if(e)e.value=''; });
     const d=document.getElementById('bcDate'); if(d)d.value=bcToday();
+    bcVehReset();
   }
   for(let i=0;i<BCN;i++)bcClr(i);
   const b=document.getElementById('bcAddBtn'); if(b)b.textContent='목록에 추가';
@@ -248,7 +249,13 @@ function bcPull(id){
   const set=(i,v)=>{ const e=document.getElementById(i); if(e)e.value=(v===0?'':(v||'')); };
   set('bcDate',s.date); set('bcNo',s.no); set('bcProj',s.proj);
   set('bcFrom',s.from); set('bcVia',s.via); set('bcTo',s.to);
-  set('bcCar',s.car); set('bcSize',s.size); set('bcCnt2',s.cnt);
+  bcVehReset();
+  const cars=(s.cars&&s.cars.length)?s.cars:[{car:s.car,size:s.size,cnt:s.cnt}];
+  cars.slice(0,3).forEach((v,i)=>{
+    if(i>0){ const e=document.getElementById('bcVeh'+(i+1)); if(e)e.hidden=false; }
+    set(BCVEH[i][0],v.car); set(BCVEH[i][1],v.size); set(BCVEH[i][2],v.cnt);
+  });
+  bcVehBtn();
   set('bcUse',s.use); set('bcRmk',s.rmk); set('bcFirm',s.firm);
   for(let i=0;i<BCN;i++)bcClr(i);
   (s.rows||[]).forEach((r,i)=>{
@@ -305,7 +312,9 @@ function bcSlips(){
         +'<td class="nm">'+bcEsc(s.date)+'</td>'
         +'<td class="sm">'+bcEsc([s.no,s.proj].filter(Boolean).join(' · ')||'—')+'</td>'
         +'<td class="sm">'+bcEsc((s.from||'?')+' → '+(s.to||'?'))+'</td>'
-        +'<td class="sm">'+bcEsc([s.car,s.size,s.cnt?s.cnt+'대':''].filter(Boolean).join(' · ')||'—')+'</td>'
+        +'<td class="sm">'+bcEsc(((s.cars&&s.cars.length)?s.cars:[{car:s.car,size:s.size,cnt:s.cnt}])
+             .map(v=>[v.car,v.size,v.cnt?v.cnt+'대':''].filter(Boolean).join(' · '))
+             .filter(Boolean).join(' / ')||'—')+'</td>'
         +'<td class="sm">'+bcEsc(s.use||'—')+'</td>'
         +'<td class="sm">'+(s.rows||[]).length+'줄 · '+q+'개 · '+Math.round(w).toLocaleString()+' kg'
           +(marks.length?'<i>'+bcEsc(cut(marks.join(', '),46))+'</i>':'')+'</td>'
@@ -321,6 +330,58 @@ function bcB64(s){ const b=atob(s), u=new Uint8Array(b.length);
   for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i); return u; }
 function bcXE(s){ return String(s)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* ── 차량 줄 (한 장에 차종·크기·대수를 여러 줄 적는 경우) ──
+   칸 묶음 2·3번은 숨겨 두고 '+ 차량 줄 추가' 를 누를 때마다 하나씩 연다. */
+const BCVEH=[['bcCar','bcSize','bcCnt2'],['bcCarB','bcSizeB','bcCntB'],['bcCarC','bcSizeC','bcCntC']];
+function bcVehShown(){
+  let n=1;
+  for(let i=2;i<=3;i++){ const e=document.getElementById('bcVeh'+i); if(e&&!e.hidden)n=i; }
+  return n;
+}
+function bcVehAdd(){
+  for(let i=2;i<=3;i++){
+    const e=document.getElementById('bcVeh'+i);
+    if(e&&e.hidden){ e.hidden=false; const f=document.getElementById(BCVEH[i-1][0]); if(f)f.focus(); break; }
+  }
+  bcVehBtn();
+}
+function bcVehDel(n){
+  const e=document.getElementById('bcVeh'+n); if(!e)return;
+  BCVEH[n-1].forEach(id=>{ const f=document.getElementById(id); if(f)f.value=''; });
+  /* 가운데 줄을 지우면 아래 줄을 끌어올려 빈 줄이 생기지 않게 한다 */
+  for(let i=n;i<3;i++){
+    BCVEH[i-1].forEach((id,k)=>{ const a=document.getElementById(id), b=document.getElementById(BCVEH[i][k]);
+      if(a&&b){ a.value=b.value; b.value=''; } });
+  }
+  const last=bcVehShown();
+  const le=document.getElementById('bcVeh'+last); if(le&&last>1)le.hidden=true;
+  bcVehBtn();
+}
+function bcVehBtn(){
+  const b=document.getElementById('bcVehAdd'); if(b)b.style.display=(bcVehShown()>=3)?'none':'';
+}
+function bcVehReset(){
+  for(let i=2;i<=3;i++){ const e=document.getElementById('bcVeh'+i); if(e)e.hidden=true; }
+  BCVEH.slice(1).forEach(g=>g.forEach(id=>{const f=document.getElementById(id); if(f)f.value='';}));
+  bcVehBtn();
+}
+/* 적은 차량 줄만 추려 돌려준다 */
+function bcCars(){
+  const out=[];
+  BCVEH.forEach(([a,b,c])=>{
+    const car=bcv(a), size=bcv(b), cnt=bcnum(bcv(c));
+    if(car||size||cnt)out.push({car:car,size:size,cnt:cnt});
+  });
+  return out;
+}
+/* 차량 줄을 양식 한 칸에 적을 글자로 — 여러 줄이면 줄바꿈으로 잇는다 */
+function bcCarTxt(cars,key){
+  return cars.map(v=>{
+    if(key==='car')return v.car||'';
+    if(key==='size'){ const n=bcnum(v.size); return v.size===''?'':(n>0?n+' TON':v.size); }
+    return v.cnt?v.cnt+' 대':'';
+  }).join('\n');
+}
 function bcPut(xml,ref,val,isNum){
   if(val===''||val===null||val===undefined)return xml;
   const re=new RegExp('<c r="'+ref+'"([^>]*?)(?:/>|></c>)');
@@ -342,10 +403,19 @@ function bcSheet(base,s){
   x=bcPut(x,'D7',s.from,0);
   x=bcPut(x,'J7',s.via||'-',0);
   x=bcPut(x,'P7',s.to,0);
-  x=bcPut(x,'A9',s.car,0);
-  const szn=bcnum(s.size);
-  x = szn>0 ? bcPut(x,'B9',szn,1) : bcPut(x,'B9',s.size,0);
-  if(s.cnt)x=bcPut(x,'F9',s.cnt,1);
+  /* 차량이 한 줄이면 예전처럼 숫자로 적어 양식의 '25 TON' 표시형식을 살리고,
+     여러 줄이면 단위를 붙인 글자를 줄바꿈으로 이어 적는다. 칸은 줄바꿈 설정이 켜져 있다. */
+  const cars=(s.cars&&s.cars.length)?s.cars:[{car:s.car,size:s.size,cnt:s.cnt}];
+  if(cars.length>1){
+    x=bcPut(x,'A9',bcCarTxt(cars,'car'),0);
+    x=bcPut(x,'B9',bcCarTxt(cars,'size'),0);
+    x=bcPut(x,'F9',bcCarTxt(cars,'cnt'),0);
+  }else{
+    x=bcPut(x,'A9',cars[0].car,0);
+    const szn=bcnum(cars[0].size);
+    x = szn>0 ? bcPut(x,'B9',szn,1) : bcPut(x,'B9',cars[0].size,0);
+    if(cars[0].cnt)x=bcPut(x,'F9',cars[0].cnt,1);
+  }
   x=bcPut(x,'J9',s.use,0);
   x=bcPut(x,'O9',s.rmk,0);
   x=bcPut(x,'B32',s.firm,0);
