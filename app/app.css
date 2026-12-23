@@ -414,7 +414,7 @@ tr.drow td{background:var(--surface-2);padding:12px 14px;text-align:left}
 .dmk s{text-decoration:none;opacity:.6;margin-left:4px;font-weight:700}
 
 /* 공사 → 동 2단 탭 */
-.part-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:-6px 0 16px;padding-left:2px}
+.part-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 16px;padding-left:2px}
 .part-tab{padding:6px 14px;border:1px solid var(--line);background:var(--surface);
   border-radius:999px;font:inherit;font-size:13px;font-weight:600;color:var(--text-2);
   cursor:pointer;transition:.14s}
