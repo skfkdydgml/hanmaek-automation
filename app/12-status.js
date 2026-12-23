@@ -76,7 +76,12 @@ function sPartOf(aoa){
   if(/FAB/i.test(t))return 'FAB동';
   return '기타';
 }
-function sNamesOf(jk){ return Object.keys(WSTAT).filter(n=>WSTAT[n].jk===jk); }
+/* 구역 차례는 올린 순서가 아니라 이름 차례로 고정한다 —
+   FAB동 → 복합동, 1-1절 → 1-2절 → 2-2절 */
+function sNamesOf(jk){
+  return Object.keys(WSTAT).filter(n=>WSTAT[n].jk===jk)
+    .sort((a,b)=>sNat(WSTAT[a].part,WSTAT[b].part));
+}
 
 /* ---------------- 올리기 ---------------- */
 async function sPick(jk,files){
@@ -108,8 +113,8 @@ async function sPick(jk,files){
         let gkey=dPart;
         if(kind==='st2'){
           const g1=sTxt(r[1]), g2=sTxt(r[2]);
-          if(!g1||/^[*\-]$/.test(g1))continue;          /* 구분 없는 줄은 자료가 아니다 */
-          gkey=(g1+(g2&&!/^[*\-]$/.test(g2)?' '+g2:'')).trim();
+          if(g1!=='ST-2')continue;      /* ST-1 은 이 공사에서 쓰지 않는다 */
+          gkey=(g2&&!/^[*\-]$/.test(g2))?g2:'ST-2';     /* 묶음 이름은 절만 — 1-2절 */
         }
         if(!groups.has(gkey))groups.set(gkey,{rows:[],base:''});
         const G=groups.get(gkey);
@@ -489,6 +494,24 @@ function sList(o,i,NM,by,base,lateN){
     +'<th>현재 위치</th><th>완료일</th><th>대기 일수</th><th>'+SOLBL[by]+'</th><th>다음 할 일</th>'
     +'</tr></thead><tbody>'+body+'</tbody></table></div>'+foot;
 }
+/* ───── 통합 묶음 ─────
+   공사 안의 동·절을 하나로 합쳐 전체 물량을 먼저 보여준다. 실제로 저장하지 않고
+   그릴 때만 만든다. 공정 이름이 서로 다르면 합칠 수 없으므로 만들지 않는다. */
+const SALL='*통합*';
+function sAllGroup(jk,all){
+  if(all.length<2)return null;
+  const f=WSTAT[all[0]], key=f.names.join('>');
+  if(!all.every(n=>WSTAT[n].names.join('>')===key))return null;
+  let rows=[], base='', prev='', files=[];
+  all.forEach(n=>{ const g=WSTAT[n];
+    rows=rows.concat(g.rows);
+    if(g.base>base)base=g.base;
+    if(g.prevDate&&g.prevDate>prev)prev=g.prevDate;
+    if(files.indexOf(g.file)<0)files.push(g.file); });
+  return {jk:jk,job:f.job,part:'통합',names:f.names,rows:rows,base:base,
+          prevDate:prev,file:files.join(' / '),kind:f.kind,
+          note:all.length+'개 구역을 합친 값입니다 — '+all.map(n=>WSTAT[n].part).join(' · ')};
+}
 function sOpen(jk,id){ SOPEN=(SOPEN===id?'':id); sRender(jk); }
 function sSetPart(jk,n){ SPART[jk]=n; SOPEN=''; sRender(jk); }
 
@@ -612,19 +635,24 @@ function sRender(jk){
     host.innerHTML='<div class="panel empty-hint">아직 올린 작업일보가 없습니다. 위에 파일을 올려 주세요.</div>';
     return;
   }
-  /* 동 탭 — 둘 이상일 때만 */
-  if(!all.includes(SPART[jk]))SPART[jk]=all[0];
+  /* 구역 탭 — 둘 이상이면 맨 앞에 '통합'. 처음 열면 통합이 보인다. */
+  const agg=sAllGroup(jk,all);
+  if(!agg&&!all.includes(SPART[jk]))SPART[jk]=all[0];
+  if(agg&&SPART[jk]!==SALL&&!all.includes(SPART[jk]))SPART[jk]=SALL;
   if(all.length>1){
+    const tabs=(agg?[SALL]:[]).concat(all);
     pbox.style.display='flex';
-    pbox.innerHTML=all.map(n=>'<button class="part-tab'+(n===SPART[jk]?' active':'')
-      +'" onclick="sSetPart(\''+jk+'\',\''+n.replace(/'/g,"\\'")+'\')">'+WSTAT[n].part+'</button>').join('');
+    pbox.innerHTML=tabs.map(n=>'<button class="part-tab'+(n===SPART[jk]?' active':'')
+      +(n===SALL?' all':'')
+      +'" onclick="sSetPart(\''+jk+'\',\''+n.replace(/'/g,"\\'")+'\')">'
+      +(n===SALL?'통합':WSTAT[n].part)+'</button>').join('');
   }else{ pbox.innerHTML=''; pbox.style.display='none'; }
 
   /* 멈춤 판정 기준일 — 이 공사에서 가장 늦은 날짜로 통일한다.
      동마다 자기 마지막 기록일로 재면, 기록이 뜸한 동일수록 멈춤이 적게 잡혀 거꾸로 보인다. */
   let base=''; all.forEach(n=>{ if(WSTAT[n].base>base)base=WSTAT[n].base; });
 
-  const g=WSTAT[SPART[jk]], last=g.names.length-1;
+  const g=(SPART[jk]===SALL&&agg)?agg:WSTAT[SPART[jk]], last=g.names.length-1;
   let tq=0,tw=0,dq=0,dw=0,late=0;
   g.rows.forEach(r=>{ tq+=r.qty; tw+=r.wgt; if(r.st[last]){dq+=r.qty;dw+=r.wgt;} });
   sCalc(g.rows,'maker',base,sLateDays(jk),g.names.length)
@@ -638,6 +666,7 @@ function sRender(jk){
     +'<div class="sum-box"><div class="lbl">기준일</div><div class="val" style="font-size:19px">'+(base||'—')+'</div></div>';
 
   host.innerHTML='<div class="panel"><h2>'+g.part+'</h2>'
+    +(g.note?'<p class="desc">'+g.note+'</p>':'')
     +'<p class="desc">'+cut(g.file,80)+' · 마지막 기록일 '+(g.base||'—')
     +(g.prevDate?' · 전일 비교 '+g.prevDate:' · 전일 자료 없음 (내일 또 올리시면 하루치 진행분이 나옵니다)')+'</p>'
     +sToday(g,base)
